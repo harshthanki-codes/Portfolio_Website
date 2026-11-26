@@ -152,6 +152,29 @@
   animation: caretBlink 800ms infinite;
 }
 
+/* Inline highlight bar for hero keywords */
+.hero-sun-bar {
+  position: relative;
+  display: inline-block;
+  color: #F7F5F2;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-image: linear-gradient(#FFD23F, #FFD23F);
+  background-repeat: no-repeat;
+  background-size: 100% 0.32em;
+  background-position: 0 calc(100% - 0.06em);
+}
+.hero-sun-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.06em;
+  height: 0.32em;
+  background-color: #FFD23F;
+  z-index: -1;
+}
+
 /* Scroll progress bar */
 #scroll-progress {
   transform-origin: left;

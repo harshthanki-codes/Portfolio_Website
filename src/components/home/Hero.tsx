@@ -81,7 +81,7 @@ const FRAMES: DecodingFrame[] = [
 ];
 
 export const Hero: React.FC = () => {
-  const [frameIndex, setFrameIndex] = useState<number>(0);
+  const [frameIndex, setFrameIndex] = useState<number>(5);
   const [flashingMint, setFlashingMint] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -164,117 +164,102 @@ export const Hero: React.FC = () => {
   const isFinalFrame = reducedMotion || frameIndex === 5;
 
   return (
-    <section className="pt-8 pb-16 sm:pt-12 sm:pb-20 border-b border-[#2D2D38]/60 relative z-10">
+    <section className="pt-[32px] pb-[48px] min-[900px]:pt-[56px] min-[900px]:pb-[72px] border-b border-[#2D2D38]/60 relative z-10">
       <Container>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Headline Column (8 cols on desktop) */}
-          <div className="lg:col-span-8 space-y-8 sm:space-y-10">
-            {/* Top Label & Replay Control */}
-            <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.12em]">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 bg-[#FF5A36]" aria-hidden="true" />
-                <span className="text-[#F7F5F2] font-medium">Software engineer · AI systems · Ahmedabad</span>
-              </div>
-
-              <div className="flex items-center gap-4 text-[11px] text-[#B9B9C4]">
-                <span className="hidden sm:inline font-mono lowercase">
-                  A small model drafts, a larger one checks.
-                </span>
-                <button
-                  type="button"
-                  onClick={handleReplay}
-                  className="font-mono text-xs uppercase tracking-wider text-[#B9B9C4] hover:text-[#F7F5F2] active:text-[#FF5A36] underline decoration-1 underline-offset-4 cursor-pointer"
-                  aria-label="Replay speculative decoding animation"
-                >
-                  Replay
-                </button>
-              </div>
+        <div className="grid grid-cols-1 min-[900px]:grid-cols-[1.35fr_0.65fr] gap-10 min-[900px]:gap-[64px] items-center">
+          {/* Headline Column (Left) - 24px gaps between items */}
+          <div className="space-y-6">
+            {/* 1. Eyebrow label */}
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em]">
+              <span className="w-2.5 h-2.5 bg-[#FF5A36]" aria-hidden="true" />
+              <span className="text-[#F7F5F2] font-medium">Software engineer · AI systems · Ahmedabad</span>
             </div>
 
-            {/* Reserved Height Speculative Headline Container (Zero Layout Shift) */}
-            <div className="min-h-[160px] sm:min-h-[220px] lg:min-h-[280px] flex flex-col justify-between">
-              <h1
-                aria-label="AI that keeps working in real businesses."
-                className="type-hero text-[#F7F5F2] flex flex-wrap items-baseline gap-x-3 gap-y-2 select-none"
-              >
-                {/* Visually hidden text for semantic and search indexing */}
-                <span className="sr-only">AI that keeps working in real businesses.</span>
+            {/* 2. Headline */}
+            <h1
+              aria-label="AI that keeps working in real businesses."
+              className="font-display font-extrabold text-[#F7F5F2] select-none [isolation:isolate] [text-wrap:balance]"
+              style={{
+                fontSize: 'clamp(2.5rem, 5.2vw, 4.75rem)',
+                lineHeight: 1.04,
+                letterSpacing: '-0.035em',
+                maxWidth: '14ch',
+                textWrap: 'balance',
+                isolation: 'isolate',
+              }}
+            >
+              {/* Visually hidden text for semantic and search indexing */}
+              <span className="sr-only">AI that keeps working in real businesses.</span>
 
-                {isFinalFrame ? (
-                  // Final verified state: yellow highlight wraps ONLY "keeps working" as inline marker with box-decoration-break: clone
-                  <span>
-                    AI that{' '}
-                    <mark className="bg-[#FFD23F] text-[#16161D] px-1.5 py-0.5 font-extrabold not-italic [box-decoration-break:clone] inline">
-                      keeps working
-                    </mark>{' '}
-                    in real businesses.
-                  </span>
-                ) : currentFrame.tokens.length === 0 ? (
-                  <span className="text-[#B9B9C4]/40 font-mono text-3xl sm:text-5xl">[]</span>
-                ) : (
-                  currentFrame.tokens.map((tok, idx) => {
-                    if (tok.state === 'rejected') {
-                      // Struck through in coral, text on coral is ink
-                      return (
-                        <span
-                          key={idx}
-                          className="bg-[#FF5A36] text-[#16161D] line-through px-1.5 inline-block font-extrabold"
-                        >
-                          {tok.text}
-                        </span>
-                      );
-                    }
-                    if (tok.state === 'draft') {
-                      // Candidate token in coral with thin coral underline
-                      return (
-                        <span
-                          key={idx}
-                          className="text-[#FF5A36] underline decoration-1 underline-offset-8 inline-block"
-                        >
-                          {tok.text}
-                        </span>
-                      );
-                    }
-                    // Verified: flashes mint for 250ms with a small mint dot, then settles to paper-white
-                    const isFlashing = tok.justVerified && flashingMint;
+              {isFinalFrame ? (
+                // Final verified state: inline-block with ::after sun bar behind text, text stays paper-white
+                <span>
+                  AI that{' '}
+                  <span className="hero-sun-bar">
+                    keeps working
+                  </span>{' '}
+                  in real businesses.
+                </span>
+              ) : currentFrame.tokens.length === 0 ? (
+                <span className="text-[#B9B9C4]/40 font-mono text-2xl sm:text-4xl">[]</span>
+              ) : (
+                currentFrame.tokens.map((tok, idx) => {
+                  if (tok.state === 'rejected') {
+                    // Struck through in coral, text on coral is ink
                     return (
                       <span
                         key={idx}
-                        className={`inline-flex items-center transition-colors duration-250 ${
-                          isFlashing ? 'text-[#2EE6A6]' : 'text-[#F7F5F2]'
-                        }`}
+                        className="bg-[#FF5A36] text-[#16161D] line-through px-1.5 inline-block font-extrabold"
                       >
                         {tok.text}
-                        {isFlashing && (
-                          <span
-                            className="inline-block w-1.5 h-1.5 bg-[#2EE6A6] ml-1.5 align-middle"
-                            aria-hidden="true"
-                          />
-                        )}
                       </span>
                     );
-                  })
-                )}
+                  }
+                  if (tok.state === 'draft') {
+                    // Candidate token in coral with thin coral underline
+                    return (
+                      <span
+                        key={idx}
+                        className="text-[#FF5A36] underline decoration-1 underline-offset-8 inline-block"
+                      >
+                        {tok.text}
+                      </span>
+                    );
+                  }
+                  // Verified: flashes mint for 250ms with a small mint dot, then settles to paper-white
+                  const isFlashing = tok.justVerified && flashingMint;
+                  return (
+                    <span
+                      key={idx}
+                      className={`inline-flex items-center transition-colors duration-250 ${
+                        isFlashing ? 'text-[#2EE6A6]' : 'text-[#F7F5F2]'
+                      }`}
+                    >
+                      {tok.text}
+                      {isFlashing && (
+                        <span
+                          className="inline-block w-1.5 h-1.5 bg-[#2EE6A6] ml-1.5 align-middle"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
+                  );
+                })
+              )}
 
-                {/* Blinking Caret (hidden if motion reduced or finished) */}
-                {!reducedMotion && frameIndex < 5 && (
-                  <span className="inline-block w-2.5 sm:w-3.5 h-[0.8em] bg-[#FF5A36] animate-caret align-baseline ml-1" />
-                )}
-              </h1>
+              {/* Blinking Caret (hidden if motion reduced or finished) */}
+              {!reducedMotion && frameIndex < 5 && (
+                <span className="inline-block w-2.5 sm:w-3.5 h-[0.8em] bg-[#FF5A36] animate-caret align-baseline ml-1" />
+              )}
+            </h1>
 
-              {/* Terminal Line */}
-              <div className="pt-2 border-t border-[#2D2D38]/60 font-mono text-[11px] sm:text-xs text-[#B9B9C4] truncate">
-                A small model drafts, a larger one checks.
-              </div>
-            </div>
-
-            {/* Subheading: muted-ink, 20px, max 62ch */}
-            <p className="font-body text-lg sm:text-[20px] text-[#B9B9C4] leading-[1.6] max-w-[62ch]">
+            {/* 3. Subheading: muted-ink, 20px, max 52ch */}
+            <p className="font-body text-base sm:text-[20px] text-[#B9B9C4] leading-[1.6] max-w-[52ch]">
               ERP, voice orders, finance and security. I connect models to messy systems, then build the fallbacks, monitoring and tests that keep them running.
             </p>
 
-            {/* Action Buttons: coral "See the work", outline "Email me" */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+            {/* 4. Action Buttons */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
               <Button
                 variant="coral"
                 href="#work"
@@ -291,11 +276,24 @@ export const Hero: React.FC = () => {
                 Email me
               </Button>
             </div>
+
+            {/* 5. Bottom mono line with Replay link inline */}
+            <div className="flex items-center gap-3 font-mono text-xs text-[#B9B9C4]">
+              <span>a small model drafts, a larger one checks.</span>
+              <button
+                type="button"
+                onClick={handleReplay}
+                className="uppercase tracking-wider text-[#B9B9C4] hover:text-[#F7F5F2] active:text-[#FF5A36] underline decoration-1 underline-offset-4 cursor-pointer"
+                aria-label="Replay speculative decoding animation"
+              >
+                Replay
+              </button>
+            </div>
           </div>
 
-          {/* Portrait Card (4 cols on desktop, below text on mobile) */}
-          <div className="lg:col-span-4 flex justify-start lg:justify-end mt-4 lg:mt-0">
-            <div className="w-full max-w-xs bg-[#111113] border border-[#2D2D38] p-3 space-y-3">
+          {/* Right Column: Portrait Card (max 380px on desktop, max 320px below 900px, vertically centered) */}
+          <div className="w-full flex justify-center min-[900px]:justify-end">
+            <div className="w-full max-w-[320px] min-[900px]:max-w-[380px] bg-[#111113] border border-[#2D2D38] p-3 space-y-3">
               <div className="flex items-center justify-between font-mono text-[10px] text-[#B9B9C4] border-b border-[#2D2D38] pb-2 uppercase tracking-wider">
                 <span>About</span>
                 <span>AHMEDABAD, IN</span>
@@ -307,8 +305,8 @@ export const Hero: React.FC = () => {
                   <img
                     src={assetPath('/harsh-thanki-transparent.png')}
                     alt="Harsh Thanki — Software engineer"
-                    width={280}
-                    height={350}
+                    width={380}
+                    height={475}
                     fetchPriority="high"
                     decoding="async"
                     className="w-full h-full object-cover object-top filter grayscale contrast-110"
