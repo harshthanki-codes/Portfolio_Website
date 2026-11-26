@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, Command, X, ArrowRight, FileText, Code2, Mail, ExternalLink } from 'lucide-react';
 import { PROJECTS_DATA } from '@/data/projects';
+import { EMAIL } from '@/lib/site';
 
 interface CommandItem {
   id: string;
@@ -62,8 +63,8 @@ export const CommandPalette: React.FC = () => {
       shortcut: 'CE',
       icon: <Mail className="w-4 h-4 text-amber-400" />,
       action: () => {
-        navigator.clipboard.writeText('harsh.h.thanki@gmail.com');
-        alert('Email copied to clipboard: harsh.h.thanki@gmail.com');
+        navigator.clipboard.writeText(EMAIL);
+        alert(`Email copied to clipboard: ${EMAIL}`);
       },
     },
     // Projects

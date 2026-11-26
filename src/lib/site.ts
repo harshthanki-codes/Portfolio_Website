@@ -4,7 +4,7 @@ import { assetPath } from './paths';
  * Single source of truth for portfolio constants and contact information.
  * As required by hard rules: EMAIL is centralized here.
  */
-export const EMAIL = '[EMAIL: confirm which address]';
+export const EMAIL = 'harsh.h.thanki@gmail.com';
 
 export const SITE = {
   name: 'Harsh Thanki',
@@ -16,6 +16,6 @@ export const SITE = {
   url: 'https://harshthanki-codes.github.io/Portfolio_Website',
   basePath: '/Portfolio_Website',
   github: 'https://github.com/harshthanki-codes',
-  linkedin: 'https://linkedin.com/in/harsh-thanki',
+  linkedin: 'https://www.linkedin.com/in/harsh-thanki-60ba41317/',
   resumePdf: assetPath('/Harsh_Thanki_Resume.pdf'),
 } as const;

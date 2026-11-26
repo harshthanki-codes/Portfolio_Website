@@ -53,7 +53,7 @@ export const ContactSection: React.FC = () => {
 
         {/* Body Text */}
         <p className="type-body text-[#16161D] font-medium leading-relaxed max-w-[62ch]">
-          Open to AI engineer roles and a few freelance projects. Tell me what you're building.
+          Open to AI engineer roles and freelance projects. Tell me what you're building.
         </p>
 
         {/* Email as selectable mono text with Copy button */}
