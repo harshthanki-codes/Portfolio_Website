@@ -30,7 +30,7 @@ const PROOF_ITEMS: ProofItem[] = [
     suffix: '%',
     displayValue: '96.8%',
     sentence:
-      '96.8% of spoken order items matched to the right product. Plain Whisper gets 82.1%.',
+      '96.8% of spoken order items matched to the right product. Baseline model gets 82.1%.',
     methodPlaceholder: '[dataset · grader · hardware · date]',
   },
   {

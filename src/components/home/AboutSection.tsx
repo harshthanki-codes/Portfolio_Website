@@ -18,28 +18,29 @@ interface TimelineEntry {
 const TIMELINE: TimelineEntry[] = [
   {
     id: 'arihant',
-    period: 'Mar — Sep 2026',
+    period: 'Mar – Sep 2026',
     isNewest: true,
-    role: 'AI/ML engineering intern',
+    role: 'Python and LLM Developer (internship)',
     organization: 'Arihant AI',
     location: 'onsite, Ahmedabad',
-    details: 'Fine-tuned open models, built local inference runtimes, and tested until failure modes stopped.',
+    details:
+      'Built Python services and LLM features for real company projects, with fallbacks and tests so they kept working.',
   },
   {
     id: 'pratinik',
-    period: 'Jan — Mar 2026',
+    period: 'Jan – Mar 2026',
     role: 'Data science and ML intern',
     organization: 'Pratinik Infotech',
     location: 'remote',
-    details: 'Engineered data transformation pipelines, model evaluation harnesses, and structured prediction benchmarks.',
+    details:
+      'Completed project-based data science and ML work: data pipelines and model evaluation.',
   },
   {
     id: 'alliance',
-    period: '2024 — 2026',
-    role: 'MCA',
+    period: '2024 – 2026',
+    role: 'MCA, Data Science and AI/ML',
     organization: 'Alliance University',
-    location: 'Bengaluru / Hybrid',
-    details: 'Master of Computer Applications specializing in neural quantization, local inference latency, and concurrency.',
+    location: 'Bengaluru',
   },
 ];
 

@@ -15,13 +15,13 @@ interface Tier {
 }
 
 const TIERS: Tier[] = [
-  { id: 1, name: 'Local Whisper Large-v3', hardware: 'Edge RTX 4090 (On-Prem)', latency: '<450ms', latencyPercent: 35 },
-  { id: 2, name: 'Distil-Whisper / C++ ONNX', hardware: 'Local FP16 Draft Node', latency: '<180ms', latencyPercent: 18 },
-  { id: 3, name: 'Flash-Lite Multilingual ASR', hardware: 'Air-Gapped Workstation', latency: '<650ms', latencyPercent: 50 },
-  { id: 4, name: 'Streaming Chunked Kaldi', hardware: 'Secondary Cluster LAN', latency: '<920ms', latencyPercent: 70 },
-  { id: 5, name: 'Cloud Gemini 1.5 Flash Audio', hardware: 'VPC Gateway Bridge', latency: '<1100ms', latencyPercent: 82 },
-  { id: 6, name: 'Cloud Whisper API Backup', hardware: 'Encrypted Fallback Endpoint', latency: '<1400ms', latencyPercent: 92 },
-  { id: 7, name: 'Human Operator Intervention', hardware: 'Synchronous Warehouse Dispatch', latency: 'Fallback', latencyPercent: 100 },
+  { id: 1, name: 'Primary on-site engine', hardware: 'Primary host', latency: '<450ms', latencyPercent: 35 },
+  { id: 2, name: 'Fast local backup', hardware: 'Local secondary', latency: '<180ms', latencyPercent: 18 },
+  { id: 3, name: 'Offline workstation', hardware: 'Offline fallback', latency: '<650ms', latencyPercent: 50 },
+  { id: 4, name: 'Secondary network node', hardware: 'Local network peer', latency: '<920ms', latencyPercent: 70 },
+  { id: 5, name: 'Cloud engine', hardware: 'Remote service', latency: '<1100ms', latencyPercent: 82 },
+  { id: 6, name: 'Cloud backup', hardware: 'Secondary remote', latency: '<1400ms', latencyPercent: 92 },
+  { id: 7, name: 'Human operator', hardware: 'Manual review', latency: 'Fallback', latencyPercent: 100 },
 ];
 
 export const BreakATierDemo: React.FC = () => {
@@ -101,7 +101,7 @@ export const BreakATierDemo: React.FC = () => {
             <span className="font-bold">
               {allKilled
                 ? 'Nothing left. This is why there are seven.'
-                : `Voice traffic actively routed to Tier 0${liveIndex + 1}: ${TIERS[liveIndex].name} (${TIERS[liveIndex].hardware}).`}
+                : `Traffic routed to Tier 0${liveIndex + 1}: ${TIERS[liveIndex].name}.`}
             </span>
             <span className="shrink-0 font-bold uppercase tracking-wider text-[11px]">
               {allKilled ? '[ 0 ACTIVE / 7 DOWN ]' : `[ ACTIVE: T0${liveIndex + 1} ]`}

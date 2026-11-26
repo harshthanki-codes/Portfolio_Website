@@ -21,7 +21,7 @@ Each case study provides end-to-end technical documentation including architectu
    *(Local fine-tuning, YaRN RoPE extension, AST guardrails)*
 
 2. **7-Tier Voice Order Ingestion DAG**  
-   Converts multi-dialect warehouse voice orders into verified ERP transactions. Built with a deterministic 7-stage failover circuit breaker (Whisper Large-v3 → Flash-Lite → Cloud ASR → Human Operator) so no voice order is ever dropped.  
+   Converts multi-dialect voice orders into verified ERP transactions. Built with a deterministic 7-stage failover circuit breaker so no voice order is ever dropped.  
    *(Circuit-breaker state machine, SIMD token distance, live fallback)*
 
 3. **High-Throughput Financial Ledger Engine**  
@@ -29,7 +29,7 @@ Each case study provides end-to-end technical documentation including architectu
    *(P95 write optimization, compound indexing, idempotency keys)*
 
 4. **Self-Healing DNS Threat Watchdog**  
-   Low-overhead network watchdog providing sub-140ms automatic packet filtering and query failover across distributed regional clusters.  
+   Low-overhead network watchdog providing sub-140ms automatic packet filtering and query failover across distributed nodes.  
    *(eBPF kernel hooks, health probes, automated failover)*
 
 ---

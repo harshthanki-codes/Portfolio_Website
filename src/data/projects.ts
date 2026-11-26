@@ -71,15 +71,15 @@ export const PROJECTS_DATA: ProjectData[] = [
       'Sending proprietary ERP database schemas, custom stored procedures, and payroll business logic to cloud LLM APIs exposed customer data and incurred mounting API expenses. The company required an air-gapped on-premise coding assistant that ran entirely on internal workstation hardware.',
     howItWorks: {
       description:
-        'A two-stage pipeline extracts and deduplicates 150 MB of enterprise Python and SQL code. The dataset is trained via QLoRA 4-bit rank-64 adapters on an RTX 4090 workstation, quantized into GGUF format, and served locally through an air-gapped Ollama runtime.',
+        'A two-stage pipeline extracts and deduplicates 150 MB of enterprise Python and SQL code. The dataset is trained via QLoRA 4-bit rank-64 adapters on dedicated workstation hardware, quantized into GGUF format, and served locally through an air-gapped runtime.',
       diagramType: 'erp',
     },
     decisions: [
       {
-        decision: 'Fine-tuned DeepSeek Coder 7B with QLoRA 4-bit quantization on local consumer GPU.',
-        why: 'Permits 16K token context windows on a single 24GB RTX 4090 without external network dependencies.',
-        rejectedAlternative: 'Llama 3 70B full parameter fine-tuning.',
-        rejectionReason: 'Exceeded hardware memory limits; required multi-node cloud clusters with ongoing lease costs.',
+        decision: 'Fine-tuned 7B open model with QLoRA 4-bit quantization on local workstation.',
+        why: 'Permits 16K token context windows on dedicated local hardware without external network dependencies.',
+        rejectedAlternative: '70B full parameter fine-tuning.',
+        rejectionReason: 'Exceeded hardware memory limits; required multi-node cloud infrastructure with ongoing lease costs.',
       },
       {
         decision: 'Quantized final weights to GGUF Q4_K_M for deployment via Ollama.',
@@ -144,14 +144,14 @@ export const PROJECTS_DATA: ProjectData[] = [
     keyMetric: '96.8% SKU match',
     headlineNumbers: [
       { label: 'SKU Match Rate', value: '96.8%' },
-      { label: 'Plain Whisper Baseline', value: '82.1%' },
+      { label: 'Baseline Match Rate', value: '82.1%' },
       { label: 'Circuit-Breaker Fallbacks', value: '7 tiers' },
     ],
     status: 'Active',
     readingTime: '6 min read',
-    stack: ['Python', 'Whisper Large-v3', 'RapidFuzz SIMD', 'SQLite', 'WebRTC'],
+    stack: ['Python', 'ASR Models', 'RapidFuzz SIMD', 'SQLite', 'WebRTC'],
     problem:
-      'Warehouse phone orders were spoken in mixed regional dialects with background engine noise. Plain speech recognition models dropped items or mapped spoken slang to non-existent inventory codes, forcing manual verification of every voice dispatch.',
+      'Voice phone orders were spoken in mixed regional dialects with background noise. Standard speech recognition models dropped items or mapped spoken phrasing to non-existent inventory codes, forcing manual verification of every voice dispatch.',
     howItWorks: {
       description:
         'Incoming audio streams pass through local acoustic normalization before entering a 7-tier circuit-breaker DAG. Transcriptions are fuzzy-matched against 32.4K catalog SKUs using SIMD-accelerated Levenshtein distance.',
@@ -166,16 +166,16 @@ export const PROJECTS_DATA: ProjectData[] = [
       },
       {
         decision: 'Seven-tier circuit-breaker fallback state machine.',
-        why: 'Guarantees zero dropped customer requests even during GPU driver crashes or local network packet drops.',
+        why: 'Guarantees zero dropped customer requests even during driver crashes or local network packet drops.',
         rejectedAlternative: 'Single retry loop with direct human escalation.',
-        rejectionReason: 'Flooded manual warehouse operators during intermittent local hardware stalls.',
+        rejectionReason: 'Flooded manual review operators during intermittent local hardware stalls.',
       },
     ],
     results: [
       {
         metric: 'Acoustic Dialect SKU Match Rate',
         mine: '96.8%',
-        baseline: '82.1% (Plain Whisper)',
+        baseline: '82.1% (Standard ASR baseline)',
         delta: '+14.7% accuracy',
       },
       {
@@ -189,7 +189,7 @@ export const PROJECTS_DATA: ProjectData[] = [
     whatWentWrong: [
       {
         failure: 'Phonetic similarity collisions on single-character SKU suffixes.',
-        rootCause: 'Audio compression artifacts clipped terminal consonants in warehouse calls.',
+        rootCause: 'Audio compression artifacts clipped terminal consonants in noisy calls.',
         resolution: 'Integrated phonetic Metaphone indexing before numeric suffix token distance parsing.',
       },
     ],
