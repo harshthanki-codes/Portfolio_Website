@@ -115,7 +115,7 @@ async function runQualityGate() {
     const reducedMotionState = await page.evaluate(() => {
       const heroHeadline = document.querySelector('h1[aria-label]');
       const headlineText = heroHeadline ? heroHeadline.textContent : '';
-      const containsFinalWords = headlineText.includes('hardware.') || headlineText.includes('AI systems');
+      const containsFinalWords = headlineText.includes('businesses.') || headlineText.includes('real businesses') || headlineText.includes('AI that keeps working');
       const hasSunHighlight = !!document.querySelector('mark.bg-\\[\\#FFD23F\\]');
 
       return {

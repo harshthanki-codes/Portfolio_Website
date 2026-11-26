@@ -50,7 +50,7 @@ export default async function Image() {
             <div style={{ width: '12px', height: '12px', backgroundColor: '#FF5A36' }} />
             <span style={{ color: '#F7F5F2', fontWeight: 'bold' }}>{SITE.name}</span>
           </div>
-          <span>AI ENGINEER · AHMEDABAD</span>
+          <span>SOFTWARE ENGINEER · AI SYSTEMS · AHMEDABAD</span>
         </div>
 
         {/* Center: Paper Headline */}
@@ -65,7 +65,7 @@ export default async function Image() {
               fontFamily: 'sans-serif',
             }}
           >
-            AI systems that run on your own hardware.
+            AI that keeps working in real businesses.
           </div>
           <div
             style={{
@@ -76,7 +76,7 @@ export default async function Image() {
               maxWidth: '900px',
             }}
           >
-            I fine-tune open models, build the pipelines around them, and test them until they stop failing.
+            ERP, voice orders, finance and security. I connect models to messy systems, then build the fallbacks, monitoring and tests that keep them running.
           </div>
         </div>
 

@@ -1,4 +1,4 @@
-# Harsh Thanki — AI Engineer
+# Harsh Thanki — Software Engineer · AI Systems
 
 [![Live Site](https://img.shields.io/badge/Live%20Site-harshthanki--codes.github.io-FF5A36?style=flat-square&logo=github)](https://harshthanki-codes.github.io/Portfolio_Website/)
 [![Framework](https://img.shields.io/badge/Next.js-16%20(App%20Router)-16161D?style=flat-square&logo=nextdotjs)](https://nextjs.org)
@@ -6,7 +6,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg?style=flat-square)](LICENSE)
 
-Personal portfolio and systems engineering showcase for **Harsh Thanki**, an **AI engineer** based in Ahmedabad, India. Specializing in **deterministic LLM backends**, **fault-tolerant inference DAGs**, and **local open-weights parameter tuning (QLoRA, Ollama, Unsloth)** running entirely on private hardware at zero marginal token cost.
+Personal portfolio and systems engineering showcase for **Harsh Thanki**, a **Software engineer · AI systems** based in Ahmedabad, India. **AI that keeps working in real businesses.** ERP, voice orders, finance and security: connecting models to messy systems, then building the fallbacks, monitoring and tests that keep them running.
 
 🌐 **Live Portfolio:** [https://harshthanki-codes.github.io/Portfolio_Website/](https://harshthanki-codes.github.io/Portfolio_Website/)
 

@@ -137,7 +137,7 @@ export const Header: React.FC = () => {
           </nav>
 
           <div className="border-t border-[#2D2D38] pt-6 flex items-center justify-between text-xs font-mono text-[#B9B9C4]">
-            <span>AI ENGINEER · AHMEDABAD</span>
+            <span>SOFTWARE ENGINEER · AI SYSTEMS · AHMEDABAD</span>
             <a
               href={SITE.github}
               target="_blank"

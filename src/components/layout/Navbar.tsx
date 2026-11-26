@@ -117,8 +117,8 @@ export const Navbar: React.FC = () => {
           </div>
 
           <div className="pt-6 border-t border-[#2D2D38] font-mono text-xs text-[#A3A1B0]">
-            <div className="text-[#F7F5F2]">HARSH THANKI // AI ENGINEER</div>
-            <div className="text-[10px] text-[#A3A1B0]/70 mt-1">AHMEDABAD, INDIA · LOCAL INFERENCE ARCHITECTURES</div>
+            <div className="text-[#F7F5F2]">HARSH THANKI // SOFTWARE ENGINEER</div>
+            <div className="text-[10px] text-[#A3A1B0]/70 mt-1">AHMEDABAD, INDIA · SOFTWARE ENGINEER · AI SYSTEMS</div>
           </div>
         </div>
       )}

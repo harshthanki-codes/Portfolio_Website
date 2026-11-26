@@ -59,7 +59,7 @@ const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: SITE.name,
-  jobTitle: 'AI Engineer',
+  jobTitle: 'Software Engineer · AI Systems',
   url: `${SITE.url}/`,
   sameAs: [SITE.github, SITE.linkedin],
   address: {

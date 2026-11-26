@@ -10,7 +10,7 @@ export const Footer: React.FC = () => {
     >
       <Container className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono">
         <div>
-          © 2026 {SITE.name} · AI engineer · Ahmedabad, India
+          © 2026 {SITE.name} · Software engineer · AI systems · Ahmedabad, India
         </div>
 
         <div className="flex items-center gap-6">

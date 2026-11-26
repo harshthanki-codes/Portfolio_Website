@@ -26,63 +26,56 @@ const FRAMES: DecodingFrame[] = [
   {
     tokens: [
       { text: 'AI', state: 'draft' },
-      { text: 'systems', state: 'draft' },
       { text: 'that', state: 'draft' },
-      { text: 'ride', state: 'draft' },
+      { text: 'stalls', state: 'draft' },
     ],
-    statusText: '1.5B DRAFT MODEL GENERATED 4 SPECULATIVE TOKENS',
+    statusText: '1.5B DRAFT MODEL GENERATED 3 SPECULATIVE TOKENS',
   },
-  // Frame 2: 7B target verification - "ride" rejected, 3 verified
+  // Frame 2: 7B target verification - "stalls" rejected, 2 verified
   {
     tokens: [
       { text: 'AI', state: 'verified', justVerified: true },
-      { text: 'systems', state: 'verified', justVerified: true },
       { text: 'that', state: 'verified', justVerified: true },
-      { text: 'ride', state: 'rejected' },
+      { text: 'stalls', state: 'rejected' },
     ],
-    statusText: '7B VERIFIER: 3 ACCEPTED, 1 REJECTED ("ride" ✗)',
+    statusText: '7B VERIFIER: 2 ACCEPTED, 1 REJECTED ("stalls" ✗)',
   },
   // Frame 3: corrected token + new draft tokens
   {
     tokens: [
       { text: 'AI', state: 'verified' },
-      { text: 'systems', state: 'verified' },
       { text: 'that', state: 'verified' },
-      { text: 'run', state: 'verified', justVerified: true },
-      { text: 'on', state: 'draft' },
-      { text: 'your', state: 'draft' },
-      { text: 'own', state: 'draft' },
-      { text: 'servers.', state: 'draft' },
+      { text: 'keeps', state: 'verified', justVerified: true },
+      { text: 'working', state: 'draft' },
+      { text: 'in', state: 'draft' },
+      { text: 'demos.', state: 'draft' },
     ],
-    statusText: 'FALLBACK VERIFIED "run". SPECULATING REMAINING SUFFIX...',
+    statusText: 'FALLBACK VERIFIED "keeps". SPECULATING REMAINING SUFFIX...',
   },
-  // Frame 4: 7B verification - "servers." rejected
+  // Frame 4: 7B verification - "demos." rejected
   {
     tokens: [
       { text: 'AI', state: 'verified' },
-      { text: 'systems', state: 'verified' },
       { text: 'that', state: 'verified' },
-      { text: 'run', state: 'verified' },
-      { text: 'on', state: 'verified', justVerified: true },
-      { text: 'your', state: 'verified', justVerified: true },
-      { text: 'own', state: 'verified', justVerified: true },
-      { text: 'servers.', state: 'rejected' },
+      { text: 'keeps', state: 'verified' },
+      { text: 'working', state: 'verified', justVerified: true },
+      { text: 'in', state: 'verified', justVerified: true },
+      { text: 'demos.', state: 'rejected' },
     ],
-    statusText: '7B VERIFIER: 3 ACCEPTED, 1 REJECTED ("servers." ✗)',
+    statusText: '7B VERIFIER: 2 ACCEPTED, 1 REJECTED ("demos." ✗)',
   },
-  // Frame 5: complete verified headline with "own hardware." on sun highlighter
+  // Frame 5: complete verified headline with "real businesses." on sun highlighter
   {
     tokens: [
       { text: 'AI', state: 'verified' },
-      { text: 'systems', state: 'verified' },
       { text: 'that', state: 'verified' },
-      { text: 'run', state: 'verified' },
-      { text: 'on', state: 'verified' },
-      { text: 'your', state: 'verified' },
-      { text: 'own', state: 'verified' },
-      { text: 'hardware.', state: 'verified' },
+      { text: 'keeps', state: 'verified' },
+      { text: 'working', state: 'verified' },
+      { text: 'in', state: 'verified' },
+      { text: 'real', state: 'verified' },
+      { text: 'businesses.', state: 'verified' },
     ],
-    statusText: 'SPECULATIVE DECODING COMPLETE. 8/8 TOKENS VERIFIED ON LOCAL HARDWARE.',
+    statusText: 'A small model drafts, a larger one checks.',
   },
 ];
 
@@ -177,12 +170,12 @@ export const Hero: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.12em]">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 bg-[#FF5A36]" aria-hidden="true" />
-              <span className="text-[#F7F5F2] font-medium">AI engineer · Ahmedabad</span>
+              <span className="text-[#F7F5F2] font-medium">Software engineer · AI systems · Ahmedabad</span>
             </div>
 
-            <div className="flex items-center gap-4 text-[11px] lowercase text-[#B9B9C4]">
-              <span className="hidden sm:inline">
-                <span className="text-[#FF5A36] underline decoration-1 underline-offset-4">coral</span> = drafted by a 1.5B model · <span className="text-[#2EE6A6] font-bold">mint</span> = verified by a 7B model
+            <div className="flex items-center gap-4 text-[11px] text-[#B9B9C4]">
+              <span className="hidden sm:inline font-mono lowercase">
+                A small model drafts, a larger one checks.
               </span>
               <button
                 type="button"
@@ -196,20 +189,20 @@ export const Hero: React.FC = () => {
           </div>
 
           {/* Reserved Height Speculative Headline Container (Zero Layout Shift) */}
-          <div className="min-h-[160px] sm:min-h-[220px] lg:min-h-[280px] flex items-start">
+          <div className="min-h-[160px] sm:min-h-[220px] lg:min-h-[280px] flex flex-col justify-between">
             <h1
-              aria-label="AI systems that run on your own hardware."
+              aria-label="AI that keeps working in real businesses."
               className="type-hero text-[#F7F5F2] flex flex-wrap items-baseline gap-x-3 gap-y-2 select-none"
             >
               {/* Visually hidden text for semantic and search indexing */}
-              <span className="sr-only">AI systems that run on your own hardware.</span>
+              <span className="sr-only">AI that keeps working in real businesses.</span>
 
               {isFinalFrame ? (
-                // Final verified state: "AI systems that run on your " in paper-white + "own hardware." on sun highlighter fill
+                // Final verified state: "AI that keeps working in " in paper-white + "real businesses." on sun highlighter fill
                 <span>
-                  AI systems that run on your{' '}
+                  AI that keeps working in{' '}
                   <mark className="bg-[#FFD23F] text-[#2B2200] px-2 py-0.5 inline-block font-extrabold not-italic">
-                    own hardware.
+                    real businesses.
                   </mark>
                 </span>
               ) : currentFrame.tokens.length === 0 ? (
@@ -264,11 +257,16 @@ export const Hero: React.FC = () => {
                 <span className="inline-block w-2.5 sm:w-3.5 h-[0.8em] bg-[#FF5A36] animate-caret align-baseline ml-1" />
               )}
             </h1>
+
+            {/* Terminal Line */}
+            <div className="pt-2 border-t border-[#2D2D38]/60 font-mono text-[11px] sm:text-xs text-[#B9B9C4] truncate">
+              A small model drafts, a larger one checks.
+            </div>
           </div>
 
           {/* Subheading: muted-ink, 20px, max 62ch */}
           <p className="font-body text-lg sm:text-[20px] text-[#B9B9C4] leading-[1.6] max-w-[62ch]">
-            I fine-tune open models, build the pipelines around them, and test them until they stop failing.
+            ERP, voice orders, finance and security. I connect models to messy systems, then build the fallbacks, monitoring and tests that keep them running.
           </p>
 
           {/* Action Buttons: coral "See the work", outline "Email me" */}

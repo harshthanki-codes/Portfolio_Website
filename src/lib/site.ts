@@ -8,11 +8,11 @@ export const EMAIL = '[EMAIL: confirm which address]';
 
 export const SITE = {
   name: 'Harsh Thanki',
-  title: 'Harsh Thanki | AI engineer',
-  role: 'AI engineer',
+  title: 'Harsh Thanki | Software engineer · AI systems',
+  role: 'Software engineer · AI systems',
   location: 'Ahmedabad, India',
   description:
-    'AI engineer in Ahmedabad building deterministic open-weights AI systems, local inference runtimes, and failover DAGs.',
+    'ERP, voice orders, finance and security. I connect models to messy systems, then build the fallbacks, monitoring and tests that keep them running.',
   url: 'https://harshthanki-codes.github.io/Portfolio_Website',
   basePath: '/Portfolio_Website',
   github: 'https://github.com/harshthanki-codes',
