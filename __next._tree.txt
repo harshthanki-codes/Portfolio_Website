@@ -1,6 +1,6 @@
-:HL["/Portfolio_Website/_next/static/chunks/31gy3939at4b4.css","style"]
-:HL["/Portfolio_Website/_next/static/media/8056169c9d560660-s.p.41rroleoq1br7.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/Portfolio_Website/_next/static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/Portfolio_Website/_next/static/media/b8dfa3d21eb22018-s.p.3lxpqujs87tck.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Portfolio_Website/_next/static/media/313510e2713fb214-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Portfolio_Website/_next/static/media/558ca1a6aa3cb55e-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Portfolio_Website/_next/static/media/9d5a263311222317-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Portfolio_Website/_next/static/css/ec2eecd2b804f54d.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"WvW5UJYIMheP0luycUgs3","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"7FD-rJx2RiCE4UmsFw_ZS","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
