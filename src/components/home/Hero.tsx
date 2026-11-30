@@ -1,12 +1,15 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ArrowRight, Mail, RotateCcw } from 'lucide-react';
-import { getAssetPath } from '@/lib/paths';
+import { EMAIL } from '@/lib/site';
+import { assetPath } from '@/lib/paths';
+import { Button } from '@/components/ui/Button';
+import { Container } from '@/components/ui/Container';
 
 interface TokenItem {
   text: string;
   state: 'verified' | 'draft' | 'rejected';
+  justVerified?: boolean; // triggers 250ms mint flash
 }
 
 interface DecodingFrame {
@@ -15,292 +18,314 @@ interface DecodingFrame {
 }
 
 const FRAMES: DecodingFrame[] = [
-  // Frame 0: [] (Buffer empty)
+  // Frame 0: Initial buffer
   {
     tokens: [],
-    statusText: '[SPECULATIVE_DECODER] Prompt loaded. Initializing KV cache. Draft buffer: []',
+    statusText: 'Initializing speculative stream [ ]',
   },
-  // Frame 1: 4 draft words "AI systems that ride"
+  // Frame 1: 3 candidate tokens
   {
     tokens: [
       { text: 'AI', state: 'draft' },
-      { text: 'systems', state: 'draft' },
       { text: 'that', state: 'draft' },
-      { text: 'ride', state: 'draft' },
+      { text: 'stalls', state: 'draft' },
     ],
-    statusText: '[SPECULATIVE_DECODER] Draft model generated 4 speculative tokens: [AI, systems, that, ride]',
+    statusText: 'Fast local model proposed candidate tokens',
   },
-  // Frame 2: first 3 verified, "ride" rejected
+  // Frame 2: verification - "stalls" corrected, 2 verified
+  {
+    tokens: [
+      { text: 'AI', state: 'verified', justVerified: true },
+      { text: 'that', state: 'verified', justVerified: true },
+      { text: 'stalls', state: 'rejected' },
+    ],
+    statusText: 'Target verifier confirmed tokens, corrected candidate',
+  },
+  // Frame 3: corrected token + new candidate tokens
   {
     tokens: [
       { text: 'AI', state: 'verified' },
-      { text: 'systems', state: 'verified' },
       { text: 'that', state: 'verified' },
-      { text: 'ride', state: 'rejected' },
+      { text: 'keeps', state: 'verified', justVerified: true },
+      { text: 'working', state: 'draft' },
+      { text: 'in', state: 'draft' },
+      { text: 'demos.', state: 'draft' },
     ],
-    statusText: '[SPECULATIVE_DECODER] Target model verification: 3 accepted, 1 rejected ("ride" ✗)',
+    statusText: 'Candidate stream adjusted. Verifying suffix...',
   },
-  // Frame 3: "run" verified + 4 new drafts "on your own servers."
+  // Frame 4: verification - "demos." corrected
   {
     tokens: [
       { text: 'AI', state: 'verified' },
-      { text: 'systems', state: 'verified' },
       { text: 'that', state: 'verified' },
-      { text: 'run', state: 'verified' },
-      { text: 'on', state: 'draft' },
-      { text: 'your', state: 'draft' },
-      { text: 'own', state: 'draft' },
-      { text: 'servers.', state: 'draft' },
+      { text: 'keeps', state: 'verified' },
+      { text: 'working', state: 'verified', justVerified: true },
+      { text: 'in', state: 'verified', justVerified: true },
+      { text: 'demos.', state: 'rejected' },
     ],
-    statusText: '[SPECULATIVE_DECODER] Fallback token "run" verified. Speculating suffix: [on, your, own, servers.]',
+    statusText: 'Target verifier confirmed tokens, corrected candidate',
   },
-  // Frame 4: 3 verified, "servers." rejected
+  // Frame 5: complete verified headline with "keeps working" on sun highlighter
   {
     tokens: [
       { text: 'AI', state: 'verified' },
-      { text: 'systems', state: 'verified' },
       { text: 'that', state: 'verified' },
-      { text: 'run', state: 'verified' },
-      { text: 'on', state: 'verified' },
-      { text: 'your', state: 'verified' },
-      { text: 'own', state: 'verified' },
-      { text: 'servers.', state: 'rejected' },
+      { text: 'keeps', state: 'verified' },
+      { text: 'working', state: 'verified' },
+      { text: 'in', state: 'verified' },
+      { text: 'real', state: 'verified' },
+      { text: 'businesses.', state: 'verified' },
     ],
-    statusText: '[SPECULATIVE_DECODER] Target model verification: 3 accepted, 1 rejected ("servers." ✗)',
-  },
-  // Frame 5: all 8 verified with "hardware."
-  {
-    tokens: [
-      { text: 'AI', state: 'verified' },
-      { text: 'systems', state: 'verified' },
-      { text: 'that', state: 'verified' },
-      { text: 'run', state: 'verified' },
-      { text: 'on', state: 'verified' },
-      { text: 'your', state: 'verified' },
-      { text: 'own', state: 'verified' },
-      { text: 'hardware.', state: 'verified' },
-    ],
-    statusText: '[SPECULATIVE_DECODER] Speculative decoding complete. 8/8 tokens verified without API latency.',
+    statusText: 'A small model drafts, a larger one checks.',
   },
 ];
 
 export const Hero: React.FC = () => {
-  const [frameIndex, setFrameIndex] = useState<number>(0);
+  const [frameIndex, setFrameIndex] = useState<number>(5);
+  const [flashingMint, setFlashingMint] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const flashTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const startLoop = useCallback((startFrame = 0) => {
+  const startPlayback = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
 
-    let current = startFrame;
+    let current = 0;
     setFrameIndex(current);
+    setFlashingMint(false);
 
-    const step = () => {
-      // Determine duration of current frame
-      // Frame 5 holds ~4600 ms, others hold 1150 ms
-      const duration = current === 5 ? 4600 : 1150;
+    const durations = [750, 1150, 1250, 1150, 1250];
+
+    const step = (idx: number) => {
+      if (idx >= FRAMES.length - 1) {
+        setFrameIndex(FRAMES.length - 1);
+        setFlashingMint(false);
+        return; // Plays once, holds final headline
+      }
 
       timerRef.current = setTimeout(() => {
-        current = (current + 1) % FRAMES.length;
-        setFrameIndex(current);
-        step();
-      }, duration);
+        const next = idx + 1;
+        setFrameIndex(next);
+
+        // Check if frame has newly verified tokens to flash mint for 250ms
+        const hasNewlyVerified = FRAMES[next].tokens.some((t) => t.justVerified);
+        if (hasNewlyVerified) {
+          setFlashingMint(true);
+          flashTimerRef.current = setTimeout(() => {
+            setFlashingMint(false);
+          }, 250);
+        }
+
+        step(next);
+      }, durations[idx] || 1150);
     };
 
-    step();
+    step(0);
   }, []);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mediaQuery.matches) {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.matches) {
       setReducedMotion(true);
       setFrameIndex(5);
       return;
     }
 
-    startLoop(0);
+    startPlayback();
 
-    const handleChange = (e: MediaQueryListEvent) => {
+    const handler = (e: MediaQueryListEvent) => {
       if (e.matches) {
         setReducedMotion(true);
         if (timerRef.current) clearTimeout(timerRef.current);
+        if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
         setFrameIndex(5);
       } else {
         setReducedMotion(false);
-        startLoop(0);
+        startPlayback();
       }
     };
 
-    mediaQuery.addEventListener('change', handleChange);
+    mq.addEventListener('change', handler);
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
-      mediaQuery.removeEventListener('change', handleChange);
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+      mq.removeEventListener('change', handler);
     };
-  }, [startLoop]);
+  }, [startPlayback]);
 
-  const handleReplay = () => {
+  const handleReplay = (e: React.MouseEvent) => {
+    e.preventDefault();
     if (reducedMotion) return;
-    startLoop(0);
+    startPlayback();
   };
 
   const currentFrame = reducedMotion ? FRAMES[5] : FRAMES[frameIndex];
+  const isFinalFrame = reducedMotion || frameIndex === 5;
 
   return (
-    <section className="relative pt-12 pb-20 sm:pt-20 sm:pb-28 border-b border-[#2D2D38] bg-ink-grid overflow-hidden">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Main Column: Decoding Terminal & Speculative Masthead (8 cols) */}
-          <div className="lg:col-span-8 space-y-6 sm:space-y-8">
-            {/* Live Indicator (Coral Signal) */}
-            <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 bg-[#FF5A36] animate-pulse" />
-                <span className="text-[#A3A1B0] tracking-wider uppercase">
-                  AI ENGINEER // AHMEDABAD, INDIA
+    <section className="pt-[32px] pb-[48px] min-[900px]:pt-[56px] min-[900px]:pb-[72px] border-b border-[#2D2D38]/60 relative z-10">
+      <Container>
+        <div className="grid grid-cols-1 min-[900px]:grid-cols-[1.35fr_0.65fr] gap-10 min-[900px]:gap-[64px] items-center">
+          {/* Headline Column (Left) - 24px gaps between items */}
+          <div className="space-y-6">
+            {/* 1. Eyebrow label */}
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em]">
+              <span className="w-2.5 h-2.5 bg-[#FF5A36]" aria-hidden="true" />
+              <span className="text-[#F7F5F2] font-medium">Software engineer · AI systems · Ahmedabad</span>
+            </div>
+
+            {/* 2. Headline */}
+            <h1
+              aria-label="AI that keeps working in real businesses."
+              className="font-display font-extrabold text-[#F7F5F2] select-none [isolation:isolate] [text-wrap:balance]"
+              style={{
+                fontSize: 'clamp(2.5rem, 5.2vw, 4.75rem)',
+                lineHeight: 1.04,
+                letterSpacing: '-0.035em',
+                maxWidth: '14ch',
+                textWrap: 'balance',
+                isolation: 'isolate',
+              }}
+            >
+              {/* Visually hidden text for semantic and search indexing */}
+              <span className="sr-only">AI that keeps working in real businesses.</span>
+
+              {isFinalFrame ? (
+                // Final verified state: inline-block with ::after sun bar behind text, text stays paper-white
+                <span>
+                  AI that{' '}
+                  <span className="hero-sun-bar">
+                    keeps working
+                  </span>{' '}
+                  in real businesses.
                 </span>
-              </div>
+              ) : currentFrame.tokens.length === 0 ? (
+                <span className="text-[#B9B9C4]/40 font-mono text-2xl sm:text-4xl">[]</span>
+              ) : (
+                currentFrame.tokens.map((tok, idx) => {
+                  if (tok.state === 'rejected') {
+                    // Struck through in coral, text on coral is ink
+                    return (
+                      <span
+                        key={idx}
+                        className="bg-[#FF5A36] text-[#16161D] line-through px-1.5 inline-block font-extrabold"
+                      >
+                        {tok.text}
+                      </span>
+                    );
+                  }
+                  if (tok.state === 'draft') {
+                    // Candidate token in coral with thin coral underline
+                    return (
+                      <span
+                        key={idx}
+                        className="text-[#FF5A36] underline decoration-1 underline-offset-8 inline-block"
+                      >
+                        {tok.text}
+                      </span>
+                    );
+                  }
+                  // Verified: flashes mint for 250ms with a small mint dot, then settles to paper-white
+                  const isFlashing = tok.justVerified && flashingMint;
+                  return (
+                    <span
+                      key={idx}
+                      className={`inline-flex items-center transition-colors duration-250 ${
+                        isFlashing ? 'text-[#2EE6A6]' : 'text-[#F7F5F2]'
+                      }`}
+                    >
+                      {tok.text}
+                      {isFlashing && (
+                        <span
+                          className="inline-block w-1.5 h-1.5 bg-[#2EE6A6] ml-1.5 align-middle"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
+                  );
+                })
+              )}
 
-              {/* Speculative Decoding Legend & Replay */}
-              <div className="flex items-center gap-3 text-[11px]">
-                <div className="hidden sm:flex items-center gap-2">
-                  <span className="border-b border-dashed border-[#A3A1B0] text-[#A3A1B0] px-1">
-                    Draft
-                  </span>
-                  <span className="text-[#F7F5F2] px-1">
-                    Verified
-                  </span>
-                  <span className="bg-[#FF5A36] text-white line-through px-1 font-bold">
-                    Rejected
-                  </span>
-                </div>
+              {/* Blinking Caret (hidden if motion reduced or finished) */}
+              {!reducedMotion && frameIndex < 5 && (
+                <span className="inline-block w-2.5 sm:w-3.5 h-[0.8em] bg-[#FF5A36] animate-caret align-baseline ml-1" />
+              )}
+            </h1>
 
-                <button
-                  onClick={handleReplay}
-                  aria-label="Replay Speculative Decoding Sequence"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#2D2D38] text-[#A3A1B0] hover:text-[#F7F5F2] hover:border-[#FF5A36] transition-colors"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Replay</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Speculative Decoding Headline */}
-            <div className="space-y-4">
-              <div className="p-5 sm:p-6 bg-[#21212B] border border-[#2D2D38] space-y-4">
-                <div className="flex items-center justify-between border-b border-[#2D2D38] pb-2 font-mono text-[11px] text-[#A3A1B0]">
-                  <span>SPECULATIVE_STREAM // FRAME 0{frameIndex}/05</span>
-                  <span className="text-[#FF5A36]">1150ms / step</span>
-                </div>
-
-                {/* Real h1 with Accessible Aria Label */}
-                <h1
-                  aria-label="AI systems that run on your own hardware."
-                  className="font-headline font-extrabold text-3xl sm:text-5xl lg:text-[3.5rem] tracking-[-0.035em] leading-[0.96] text-[#F7F5F2] min-h-[96px] sm:min-h-[140px] flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5"
-                >
-                  {currentFrame.tokens.length === 0 ? (
-                    <span className="text-[#A3A1B0]/40 font-mono text-2xl sm:text-4xl">[]</span>
-                  ) : (
-                    currentFrame.tokens.map((tok, idx) => {
-                      if (tok.state === 'rejected') {
-                        return (
-                          <span
-                            key={idx}
-                            className="bg-[#FF5A36] text-white line-through font-bold px-1.5 py-0.5 inline-block"
-                          >
-                            {tok.text}
-                          </span>
-                        );
-                      }
-                      if (tok.state === 'draft') {
-                        return (
-                          <span
-                            key={idx}
-                            className="border-b-2 border-dashed border-[#A3A1B0] text-[#A3A1B0] inline-block"
-                          >
-                            {tok.text}
-                          </span>
-                        );
-                      }
-                      return (
-                        <span key={idx} className="text-[#F7F5F2] inline-block">
-                          {tok.text}
-                        </span>
-                      );
-                    })
-                  )}
-
-                  {/* Blinking Coral Caret */}
-                  <span className="inline-block w-2 sm:w-2.5 h-6 sm:h-9 bg-[#FF5A36] animate-caret align-baseline ml-1" />
-                </h1>
-
-                {/* One-Line Technical Status Text */}
-                <div className="pt-2 border-t border-[#2D2D38] font-mono text-[11px] text-[#A3A1B0] truncate">
-                  {currentFrame.statusText}
-                </div>
-              </div>
-            </div>
-
-            {/* Subhead: ~18 words, plain verbs, no banned buzzwords */}
-            <p className="text-base sm:text-lg font-body text-[#A3A1B0] max-w-2xl leading-relaxed">
-              I fine-tune open models, build the pipelines around them, and test them until they stop failing.
+            {/* 3. Subheading: muted-ink, 20px, max 52ch */}
+            <p className="font-body text-base sm:text-[20px] text-[#B9B9C4] leading-[1.6] max-w-[52ch]">
+              ERP, voice orders, finance and security. I connect models to messy systems, then build the fallbacks, monitoring and tests that keep them running.
             </p>
 
-            {/* Two Action Buttons */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 pt-1">
-              <a
+            {/* 4. Action Buttons */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+              <Button
+                variant="coral"
                 href="#work"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#FF5A36] text-white font-headline font-bold text-sm hover:bg-[#E04826] transition-colors border border-transparent"
+                className="text-base font-bold min-h-[48px]"
               >
-                <span>See the work</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
+                See the work
+              </Button>
 
-              <a
-                href="#contact"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#21212B] border border-[#2D2D38] text-[#F7F5F2] font-body text-sm hover:border-[#FF5A36] hover:text-[#FF5A36] transition-colors"
+              <Button
+                variant="outline"
+                href={`mailto:${EMAIL}`}
+                className="text-base font-bold min-h-[48px] text-[#F7F5F2] border-[#F7F5F2]"
               >
-                <Mail className="w-4 h-4" />
-                <span>Contact</span>
-              </a>
+                Email me
+              </Button>
+            </div>
+
+            {/* 5. Bottom mono line with Replay link inline */}
+            <div className="flex items-center gap-3 font-mono text-xs text-[#B9B9C4]">
+              <span>a small model drafts, a larger one checks.</span>
+              <button
+                type="button"
+                onClick={handleReplay}
+                className="uppercase tracking-wider text-[#B9B9C4] hover:text-[#F7F5F2] active:text-[#FF5A36] underline decoration-1 underline-offset-4 cursor-pointer"
+                aria-label="Replay speculative decoding animation"
+              >
+                Replay
+              </button>
             </div>
           </div>
 
-          {/* Right Column: Technical Blueprint Portrait Card (4 cols) */}
-          <div className="lg:col-span-4 flex justify-start lg:justify-end">
-            <div className="w-full max-w-xs bg-[#21212B] border border-[#2D2D38] p-3 space-y-3">
-              <div className="flex items-center justify-between font-mono text-[10px] text-[#A3A1B0] border-b border-[#2D2D38] pb-2">
-                <span>SYSTEM OPERATOR // SPEC-01</span>
+          {/* Right Column: Portrait Card (max 380px on desktop, max 320px below 900px, vertically centered) */}
+          <div className="w-full flex justify-center min-[900px]:justify-end">
+            <div className="w-full max-w-[320px] min-[900px]:max-w-[380px] bg-[#111113] border border-[#2D2D38] p-3 space-y-3">
+              <div className="flex items-center justify-between font-mono text-[10px] text-[#B9B9C4] border-b border-[#2D2D38] pb-2 uppercase tracking-wider">
+                <span>About</span>
                 <span>AHMEDABAD, IN</span>
               </div>
 
               <div className="relative aspect-[4/5] w-full overflow-hidden border border-[#2D2D38] bg-[#16161D]">
                 <picture className="w-full h-full block">
-                  <source srcSet={getAssetPath('/harsh-thanki-transparent.webp')} type="image/webp" />
+                  <source srcSet={assetPath('/harsh-thanki-transparent.webp')} type="image/webp" />
                   <img
-                    src={getAssetPath('/harsh-thanki-transparent.png')}
-                    alt="Harsh Thanki — AI engineer"
-                    width={280}
-                    height={350}
+                    src={assetPath('/harsh-thanki-transparent.png')}
+                    alt="Harsh Thanki — Software engineer"
+                    width={380}
+                    height={475}
                     fetchPriority="high"
                     decoding="async"
                     className="w-full h-full object-cover object-top filter grayscale contrast-110"
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = getAssetPath('/images/harsh-thanki-transparent.png');
+                      (e.target as HTMLImageElement).src = assetPath('/images/harsh-thanki-transparent.png');
                     }}
                   />
                 </picture>
               </div>
 
-              <div className="font-mono text-[11px] text-[#A3A1B0] space-y-1 pt-1">
+              <div className="font-mono text-[11px] space-y-1 pt-1 text-[#B9B9C4]">
                 <div className="text-[#F7F5F2] font-bold">Harsh Thanki</div>
-                <div>AI engineer · Local Inference Architecture</div>
-                <div className="text-[10px] text-[#A3A1B0]/70">Alliance University · MCA (2024–2026)</div>
+                <div>Software engineer · AI systems</div>
+                <div className="text-[10px] text-[#B9B9C4]/80">Alliance University · MCA (2024–2026)</div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </Container>
     </section>
   );
 };
