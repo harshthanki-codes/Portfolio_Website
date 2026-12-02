@@ -10,7 +10,7 @@ export default function NotFound() {
     <main className="min-h-[75vh] flex items-center justify-center bg-[#F7F5F2] py-20">
       <Container className="max-w-[720px]">
         <div className="border border-[#16161D] p-8 md:p-14 bg-white text-center space-y-6">
-          <Label tone="muted">Error 404 · Missing Route</Label>
+          <Label tone="muted">404 · Route Unavailable</Label>
 
           <h1
             className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#16161D] tracking-tight leading-[0.96]"

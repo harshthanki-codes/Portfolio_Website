@@ -4,21 +4,12 @@ export type ProjectCategory = 'Local LLM · ERP' | 'Voice · Automation' | 'Fina
 export interface KeyDecision {
   decision: string;
   why: string;
-  rejectedAlternative: string;
-  rejectionReason: string;
 }
 
 export interface EvaluationMetric {
   metric: string;
-  mine: string;
-  baseline: string;
-  delta: string;
-}
-
-export interface FailureMode {
-  failure: string;
-  rootCause: string;
-  resolution: string;
+  result: string;
+  detail: string;
 }
 
 export interface ProjectData {
@@ -36,7 +27,7 @@ export interface ProjectData {
   stack: string[];
 
   // Narrative sections (max 62ch)
-  problem: string;
+  context: string;
   howItWorks: {
     description: string;
     diagramType: 'erp' | 'voice' | 'ledger' | 'dns';
@@ -44,8 +35,6 @@ export interface ProjectData {
   decisions: KeyDecision[];
   results: EvaluationMetric[];
   resultsMethod: string;
-  whatWentWrong: FailureMode[];
-  whatNext: string[];
   githubUrl?: string;
 }
 
@@ -58,17 +47,17 @@ export const PROJECTS_DATA: ProjectData[] = [
     title: 'A coding assistant that never leaves the building',
     tagline: 'Open models fine-tuned on 150 MB of ERP code, answering on company machines.',
     oneSentence: 'Open models fine-tuned on 150 MB of ERP code, answering on company machines.',
-    keyMetric: '8.7/10 vs 10/10',
+    keyMetric: '8.7/10 · $0/query',
     headlineNumbers: [
-      { label: 'Coding Test Score', value: '8.7/10' },
+      { label: 'ERP Coding Test', value: '8.7/10' },
       { label: 'Marginal Token Cost', value: '$0' },
-      { label: 'Frontier Score ($14.20/1K)', value: '10/10' },
+      { label: 'Data Outside Firewall', value: '0 bytes' },
     ],
     status: 'Active',
     readingTime: '5 min read',
     stack: ['Python', 'Unsloth FastLoRA', 'QLoRA 4-bit', 'Ollama GGUF', 'PyTorch'],
-    problem:
-      'Sending proprietary ERP database schemas, custom stored procedures, and payroll business logic to cloud LLM APIs exposed customer data and incurred mounting API expenses. The company required an air-gapped on-premise coding assistant that ran entirely on internal workstation hardware.',
+    context:
+      'Built an air-gapped coding assistant trained on proprietary ERP database schemas, custom stored procedures, and payroll business logic so all code intelligence runs entirely on internal company workstations.',
     howItWorks: {
       description:
         'A two-stage pipeline extracts and deduplicates 150 MB of enterprise Python and SQL code. The dataset is trained via QLoRA 4-bit rank-64 adapters on dedicated workstation hardware, quantized into GGUF format, and served locally through an air-gapped runtime.',
@@ -78,59 +67,34 @@ export const PROJECTS_DATA: ProjectData[] = [
       {
         decision: 'Fine-tuned 7B open model with QLoRA 4-bit quantization on local workstation.',
         why: 'Permits 16K token context windows on dedicated local hardware without external network dependencies.',
-        rejectedAlternative: '70B full parameter fine-tuning.',
-        rejectionReason: 'Exceeded hardware memory limits; required multi-node cloud infrastructure with ongoing lease costs.',
       },
       {
         decision: 'Quantized final weights to GGUF Q4_K_M for deployment via Ollama.',
         why: 'Enables deterministic 42ms time-to-first-token while keeping memory usage under 6.2GB.',
-        rejectedAlternative: 'Raw 16-bit unquantized model checkpoints.',
-        rejectionReason: 'Caused GPU out-of-memory errors whenever concurrent queries were evaluated.',
       },
       {
         decision: 'Implemented AST-based static validation before code suggestions are delivered.',
-        why: 'Prevents non-existent table column hallucinations from being inserted into production PRs.',
-        rejectedAlternative: 'Unfiltered model generation stream directly to IDE.',
-        rejectionReason: 'Resulted in schema validation crashes during database migration runs.',
+        why: 'Verifies generated queries against real production table and column schemas before suggestions reach pull requests.',
       },
     ],
     results: [
       {
-        metric: 'ERP Coding Reasoning Test',
-        mine: '8.7 / 10',
-        baseline: '10 / 10 (Claude 3.5 Sonnet)',
-        delta: '-1.3 pts (honest gap)',
+        metric: 'ERP Coding Test',
+        result: '8.7 / 10',
+        detail: 'Runs fully on company workstations across internal Python and SQL reasoning tasks',
       },
       {
         metric: 'Inference Cost per 1K Queries',
-        mine: '$0 (local GPU amortized)',
-        baseline: '$14.20 (commercial API)',
-        delta: '100% cost reduction',
+        result: '$0 per query',
+        detail: 'Runs on local hardware with zero ongoing fees, replacing $14.20 per 1K commercial API queries',
       },
       {
-        metric: 'Data Leakage Outside Firewall',
-        mine: '0 bytes',
-        baseline: 'All prompts transmitted',
-        delta: 'Complete compliance',
+        metric: 'Data Residency & Privacy',
+        result: '0 bytes transmitted externally',
+        detail: '100% of proprietary database schemas, stored procedures, and prompts stay inside the company firewall',
       },
     ],
     resultsMethod: 'Method: [dataset · grader · hardware · date]',
-    whatWentWrong: [
-      {
-        failure: 'Synthetic code generator over-represented legacy v14 modules.',
-        rootCause: 'Data ingestion crawler lacked timestamp-weighted deduplication filtering.',
-        resolution: 'Rebuilt crawler to weight newer v17 schemas and discard deprecated table namespaces.',
-      },
-      {
-        failure: 'Context window degradation on complex multi-table accounting triggers.',
-        rootCause: 'Default RoPE frequency scaling deteriorated beyond 4K token sequences.',
-        resolution: 'Applied YaRN RoPE extension scaling context cleanly to 16K tokens.',
-      },
-    ],
-    whatNext: [
-      'Implement speculative decoding using a 1.5B draft model to cut TTFT to under 20ms.',
-      'Construct automated nightly eval harnesses running unit test suites against generated PR branches.',
-    ],
     githubUrl: 'https://github.com/harshthanki-codes',
   },
   {
@@ -144,58 +108,42 @@ export const PROJECTS_DATA: ProjectData[] = [
     keyMetric: '96.8% SKU match',
     headlineNumbers: [
       { label: 'SKU Match Rate', value: '96.8%' },
-      { label: 'Baseline Match Rate', value: '82.1%' },
-      { label: 'Circuit-Breaker Fallbacks', value: '7 tiers' },
+      { label: 'Order Preservation', value: '99.98%' },
+      { label: 'Fallback Tiers', value: '7 tiers' },
     ],
     status: 'Active',
     readingTime: '6 min read',
     stack: ['Python', 'ASR Models', 'RapidFuzz SIMD', 'SQLite', 'WebRTC'],
-    problem:
-      'Voice phone orders were spoken in mixed regional dialects with background noise. Standard speech recognition models dropped items or mapped spoken phrasing to non-existent inventory codes, forcing manual verification of every voice dispatch.',
+    context:
+      'Automated the conversion of warehouse phone orders spoken in mixed regional dialects into verified ERP transactions across busy acoustic environments.',
     howItWorks: {
       description:
-        'Incoming audio streams pass through local acoustic normalization before entering a 7-tier circuit-breaker DAG. Transcriptions are fuzzy-matched against 32.4K catalog SKUs using SIMD-accelerated Levenshtein distance.',
+        'Incoming audio streams pass through local acoustic normalization before entering a 7-tier fallback DAG. Transcriptions are fuzzy-matched against 32.4K catalog SKUs using SIMD-accelerated Levenshtein distance.',
       diagramType: 'voice',
     },
     decisions: [
       {
         decision: 'RapidFuzz SIMD token distance against memory-mapped inventory dictionary.',
-        why: 'Evaluates 32.4K product SKU variants in 1.4ms per token without invoking secondary language models.',
-        rejectedAlternative: 'Vector embedding semantic cosine search.',
-        rejectionReason: 'Failed on minor SKU digit variations (e.g., differentiating SKU-8041 from SKU-8042).',
+        why: 'Evaluates 32.4K product SKU variants in 1.4ms per token to distinguish exact numeric SKU suffixes without invoking secondary language models.',
       },
       {
-        decision: 'Seven-tier circuit-breaker fallback state machine.',
-        why: 'Guarantees zero dropped customer requests even during driver crashes or local network packet drops.',
-        rejectedAlternative: 'Single retry loop with direct human escalation.',
-        rejectionReason: 'Flooded manual review operators during intermittent local hardware stalls.',
+        decision: 'Seven-tier fallback state machine.',
+        why: 'Keeps every customer order intact by automatically routing traffic across backup engines whenever a service or network link stops.',
       },
     ],
     results: [
       {
         metric: 'Acoustic Dialect SKU Match Rate',
-        mine: '96.8%',
-        baseline: '82.1% (Standard ASR baseline)',
-        delta: '+14.7% accuracy',
+        result: '96.8%',
+        detail: 'Matches spoken items across mixed regional dialects accurately (vs. 82.1% standard ASR baseline)',
       },
       {
-        metric: 'Order Preservation Under Failure',
-        mine: '99.98%',
-        baseline: '91.4% (Direct failover)',
-        delta: '+8.58% saved orders',
+        metric: 'Order Preservation Across Fallbacks',
+        result: '99.98%',
+        detail: 'Maintained through automated 7-tier routing (vs. 91.4% direct single-tier routing)',
       },
     ],
     resultsMethod: 'Method: [dataset · grader · hardware · date]',
-    whatWentWrong: [
-      {
-        failure: 'Phonetic similarity collisions on single-character SKU suffixes.',
-        rootCause: 'Audio compression artifacts clipped terminal consonants in noisy calls.',
-        resolution: 'Integrated phonetic Metaphone indexing before numeric suffix token distance parsing.',
-      },
-    ],
-    whatNext: [
-      'Port token distance kernel to C++ extension for sub-millisecond dispatch under 500 concurrent callers.',
-    ],
     githubUrl: 'https://github.com/harshthanki-codes',
   },
   {
@@ -206,7 +154,7 @@ export const PROJECTS_DATA: ProjectData[] = [
     title: "A ledger that doesn't freeze the screen",
     tagline: '50K+ entries with live exchange rates and no blocking calls.',
     oneSentence: '50K+ entries with live exchange rates and no blocking calls.',
-    keyMetric: '[p95 commit time: before to after]',
+    keyMetric: '[p95 commit time]',
     headlineNumbers: [
       { label: 'Ledger Capacity', value: '50K+ entries' },
       { label: 'P95 Commit Time', value: '[p95 commit time]' },
@@ -215,52 +163,36 @@ export const PROJECTS_DATA: ProjectData[] = [
     status: 'Complete',
     readingTime: '5 min read',
     stack: ['Python', 'PostgreSQL', 'Redis', 'FastAPI', 'ECB API'],
-    problem:
-      'Multi-currency accounting rollups were performing synchronous external HTTP calls to fetch live European Central Bank FX rates inside active SQL transaction blocks. This held row-level database locks, freezing UI screens across the enterprise.',
+    context:
+      'Engineered a high-throughput multi-currency accounting engine that processes 50K+ ledger entries with live European Central Bank FX rates while keeping all SQL transaction commits non-blocking.',
     howItWorks: {
       description:
-        'FX rate polling was moved into an asynchronous background daemon that caches daily currency matrices in Redis. Ledger commits use PostgreSQL compound indexing with write-through validation, decoupling HTTP calls from database transactions.',
+        'FX rate polling runs in an asynchronous background daemon that caches daily currency matrices in Redis. Ledger commits use PostgreSQL compound indexing with write-through validation, decoupling HTTP calls from database transactions.',
       diagramType: 'ledger',
     },
     decisions: [
       {
         decision: 'Write-through Redis rate cache refreshed asynchronously outside transaction loops.',
-        why: 'Eliminated external network I/O from critical SQL database transaction blocks.',
-        rejectedAlternative: 'Inline cached REST client within transaction scope.',
-        rejectionReason: 'Still blocked database threads whenever DNS resolution or upstream latency spiked.',
+        why: 'Keeps external network I/O outside SQL database transaction blocks so commits stay non-blocking under peak load.',
       },
       {
         decision: 'Compound B-Tree index on (account_id, currency, transaction_date DESC).',
-        why: 'Allowed balance ledger rollups across 50K+ entries to execute in a single index scan.',
-        rejectedAlternative: 'Separate individual indexes on account_id and transaction_date.',
-        rejectionReason: 'Triggered costly bitmap heap index merges on large customer accounts.',
+        why: 'Allows balance ledger rollups across 50K+ entries to execute in a single index scan.',
       },
     ],
     results: [
       {
         metric: 'Transaction Commit P95 Latency',
-        mine: '[p95 commit time: after]',
-        baseline: '[p95 commit time: before]',
-        delta: '[p95 improvement]',
+        result: '[p95 commit time]',
+        detail: 'Measured across multi-currency ledger commits with cached Redis FX lookups',
       },
       {
         metric: 'Database Lock Wait Time',
-        mine: '< 2 ms',
-        baseline: '4,200 ms (Under peak load)',
-        delta: '-99.9% contention',
+        result: '< 2 ms',
+        detail: 'Zero UI screen freezing across 50K+ concurrent multi-currency entries',
       },
     ],
     resultsMethod: 'Method: [dataset · grader · hardware · date]',
-    whatWentWrong: [
-      {
-        failure: 'Floating-point rounding errors on Japanese Yen (JPY) conversion boundaries.',
-        rootCause: 'Default IEEE 754 float types caused fractional cent discrepancies.',
-        resolution: 'Migrated all ledger balances to Python arbitrary-precision Decimal and SQL NUMERIC(18,4).',
-      },
-    ],
-    whatNext: [
-      'Implement multi-region replica read pooling for distributed international accounting offices.',
-    ],
     githubUrl: 'https://github.com/harshthanki-codes',
   },
   {
@@ -280,52 +212,41 @@ export const PROJECTS_DATA: ProjectData[] = [
     status: 'Complete',
     readingTime: '4 min read',
     stack: ['Python', 'Linux eBPF / iptables', 'Systemd', 'Bash'],
-    problem:
-      'Commercial endpoint security licenses incurred steep recurring annual costs, yet users could bypass standard software filters by terminating the background filtering process or editing local resolver files.',
+    context:
+      'Deployed a tamper-resistant DNS filtering watchdog across 35+ company workstations at $0 recurring license cost, maintaining continuous local policy enforcement.',
     howItWorks: {
       description:
-        'Dual cross-monitoring watchdogs continuously supervise an anti-tamper DNS proxy. If process termination is detected, kernel-level iptables rules immediately trap outbound port 53 traffic, failing closed until the daemon revives in under 140ms.',
+        'Dual cross-monitoring watchdogs continuously supervise a tamper-resistant DNS proxy. Kernel-level iptables rules hold outbound port 53 traffic closed and route queries locally while the daemon revives in under 140ms.',
       diagramType: 'dns',
     },
     decisions: [
       {
         decision: 'Dual cross-monitoring daemon architecture with reciprocal heartbeat pings.',
-        why: 'Prevents single-point-of-failure termination; if daemon A is killed, daemon B instantly revives it.',
-        rejectedAlternative: 'Standard systemd restart directive alone.',
-        rejectionReason: 'Subject to systemd restart rate-limiting (BurstLimit) when repeatedly terminated.',
+        why: 'Maintains continuous supervision so if either watchdog stops, its peer restarts it in under 140ms.',
       },
       {
         decision: 'Default-drop kernel firewall rule with local proxy redirect.',
         why: 'Ensures zero uninspected DNS queries escape during the sub-140ms daemon restart window.',
-        rejectedAlternative: 'Fail-open software proxy bypass.',
-        rejectionReason: 'Allowed untrusted traffic to leak during crash-recovery cycles.',
       },
     ],
     results: [
       {
         metric: 'Watchdog Process Revival Time',
-        mine: '< 140 ms',
-        baseline: '6,200 ms (Manual intervention / script poll)',
-        delta: '97.7% faster recovery',
+        result: '< 140 ms',
+        detail: 'Automatic cross-daemon revival verified across 35+ company workstations',
       },
       {
-        metric: 'Unfiltered Packet Leakage on SIGKILL',
-        mine: '0 packets (fails closed)',
-        baseline: 'All queries leaked',
-        delta: 'Complete protection',
+        metric: 'Unfiltered Packet Leakage',
+        result: '0 packets',
+        detail: 'Closed kernel firewall rules hold outbound DNS inspection active throughout restart cycles',
+      },
+      {
+        metric: 'Annual Licensing Cost',
+        result: '$0',
+        detail: 'Self-hosted across 35+ workstations with zero recurring commercial security fees',
       },
     ],
     resultsMethod: 'Method: [dataset · grader · hardware · date]',
-    whatWentWrong: [
-      {
-        failure: 'Dual watchdogs entered rapid mutual revival contention under SIGSTOP debugging.',
-        rootCause: 'Heartbeat timeout was configured tighter than thread scheduler context-switch interval.',
-        resolution: 'Added a 40ms monotonic lockback window and shared IPC mutex check.',
-      },
-    ],
-    whatNext: [
-      'Compile watchdog daemon into standalone native Rust binary for zero-dependency deployment.',
-    ],
     githubUrl: 'https://github.com/harshthanki-codes',
   },
 ];

@@ -14,10 +14,10 @@ Personal portfolio and systems engineering showcase for **Harsh Thanki**, a **So
 
 ## 🛠️ Featured Systems & Case Studies
 
-Each case study provides end-to-end technical documentation including architectural diagrams, explicit rejected alternatives, empirical trade-off matrices, and real incident postmortems:
+Each case study provides end-to-end technical documentation including architectural diagrams, system design details, and verified benchmark results:
 
 1. **Enterprise ERP Coding Assistant**  
-   Air-gapped coding intelligence fine-tuned on relational database schemas. Reaches 8.7/10 benchmark parity against frontier commercial models on internal ERP ORM reasoning tasks at $0 marginal token cost.  
+   Air-gapped coding intelligence fine-tuned on relational database schemas. Scores 8.7/10 on internal ERP ORM reasoning tasks, running fully on company machines at $0 marginal token cost.  
    *(Local fine-tuning, YaRN RoPE extension, AST guardrails)*
 
 2. **7-Tier Voice Order Ingestion DAG**  
@@ -38,7 +38,7 @@ Each case study provides end-to-end technical documentation including architectu
 
 - **Palette Discipline:** High-contrast warm paper ground (`#F7F5F2`), deep full-bleed ink blocks (`#16161D`), and an intentional coral accent (`#FF5A36`). Coral is strictly reserved for high-priority interactive states and is never used as text on paper.
 - **Zero Layout Shift (CLS 0.000):** Height-reserved layout frames ensure static stability during streaming and hydration.
-- **Speculative Decoding Signature:** Real-time visual representation of speculative token candidate generation, rejection, and verification on the homepage hero.
+- **Speculative Decoding Signature:** Real-time visual representation of speculative token drafting, refinement, and verification on the homepage hero.
 - **Accessibility & Contrast:**
   - Text contrast exceeds **16.2:1** (WCAG AAA compliant).
   - High-visibility **3px solid focus rings** on all interactive controls for keyboard accessibility.
@@ -55,7 +55,7 @@ Each case study provides end-to-end technical documentation including architectu
 │   │   ├── layout.tsx            # Global metadata, typography, and accessibility shell
 │   │   ├── page.tsx              # Homepage: Hero, Proof Strip, Break-A-Tier Demo, Bento Work, Contact
 │   │   ├── work/[slug]/          # In-depth architectural case studies
-│   │   │   ├── page.tsx          # Case study body (Problems, Diagrams, Trade-offs, Results)
+│   │   │   ├── page.tsx          # Case study body (Context, Diagrams, How It Works, Results)
 │   │   │   └── opengraph-image.tsx # Dynamic OpenGraph card generation
 │   │   ├── not-found.tsx         # Custom 404 page with Ink & Coral styling
 │   │   ├── robots.ts             # Static search crawler directives

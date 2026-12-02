@@ -60,7 +60,7 @@ export const AboutSection: React.FC = () => {
             I like systems that behave the same way every time.
           </h2>
           <p className="font-body text-lg text-[#B9B9C4] leading-[1.6]">
-            Language models are great until the API goes down, the bill arrives, or the answer is wrong. So I build around that.
+            Language models work reliably in production when backed by fallbacks when an API is down, predictable local costs, and automated verification.
           </p>
         </div>
 

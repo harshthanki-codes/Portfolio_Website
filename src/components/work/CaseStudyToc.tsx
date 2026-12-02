@@ -9,17 +9,15 @@ interface TocItem {
 }
 
 const items: TocItem[] = [
-  { id: 'problem', number: '01', label: 'Problem & Constraints' },
+  { id: 'context', number: '01', label: 'Context & Requirements' },
   { id: 'topology', number: '02', label: 'System Topology' },
-  { id: 'decisions', number: '03', label: 'Key Decisions' },
-  { id: 'evaluation', number: '04', label: 'Evaluation Matrix' },
+  { id: 'how-it-works', number: '03', label: 'How It Works' },
+  { id: 'evaluation', number: '04', label: 'Results' },
   { id: 'economics', number: '05', label: 'Cost & Latency' },
-  { id: 'failures', number: '06', label: 'What Broke' },
-  { id: 'roadmap', number: '07', label: 'Next Steps' },
 ];
 
 export const CaseStudyToc: React.FC = () => {
-  const [activeId, setActiveId] = useState<string>('problem');
+  const [activeId, setActiveId] = useState<string>('context');
 
   useEffect(() => {
     const handleScroll = () => {

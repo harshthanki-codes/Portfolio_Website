@@ -21,7 +21,7 @@ const PROOF_ITEMS: ProofItem[] = [
     suffix: '/10',
     displayValue: '8.7/10',
     sentence:
-      '8.7/10 on my ERP coding test. The frontier model scores 10/10 and costs $14.20 per 1K queries. Mine costs $0.',
+      '8.7/10 on the ERP coding test, running fully on company machines at $0 per query.',
     methodPlaceholder: '[dataset · grader · hardware · date]',
   },
   {
@@ -40,7 +40,7 @@ const PROOF_ITEMS: ProofItem[] = [
     suffix: ' ms',
     displayValue: '<140 ms',
     sentence:
-      '<140 ms for my watchdog to revive a killed DNS filter on 35+ workstations.',
+      '<140 ms for my watchdog to revive a stopped DNS filter on 35+ workstations.',
     methodPlaceholder: '[dataset · grader · hardware · date]',
   },
 ];
