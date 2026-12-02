@@ -38,7 +38,7 @@ export const BreakATierDemo: React.FC = () => {
     if (liveIndex === -1) return;
     const targetIndex = liveIndex;
 
-    // Flash coral for 300ms on the killed tier before turning ink
+    // Flash coral for 300ms on the switched-off tier before turning ink
     setFlashingKilledIndex(targetIndex);
     if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
     flashTimerRef.current = setTimeout(() => {
@@ -73,7 +73,7 @@ export const BreakATierDemo: React.FC = () => {
               Break a tier.
             </h2>
             <p className="type-body text-[#55555F]">
-              My voice-order system has seven fallbacks. Kill one and watch the next take over.
+              My voice-order system has seven fallbacks. Switch off a tier and watch the next one take over.
             </p>
           </div>
 
@@ -100,11 +100,11 @@ export const BreakATierDemo: React.FC = () => {
           <div className="flex items-center justify-between gap-4 font-mono text-xs sm:text-sm">
             <span className="font-bold">
               {allKilled
-                ? 'Nothing left. This is why there are seven.'
+                ? 'Seven tiers, so the system keeps running.'
                 : `Traffic routed to Tier 0${liveIndex + 1}: ${TIERS[liveIndex].name}.`}
             </span>
             <span className="shrink-0 font-bold uppercase tracking-wider text-[11px]">
-              {allKilled ? '[ 0 ACTIVE / 7 DOWN ]' : `[ ACTIVE: T0${liveIndex + 1} ]`}
+              {allKilled ? '[ ALL 7 SWITCHED OFF ]' : `[ ACTIVE: T0${liveIndex + 1} ]`}
             </span>
           </div>
         </div>
@@ -177,19 +177,19 @@ export const BreakATierDemo: React.FC = () => {
                       <button
                         type="button"
                         onClick={killCurrentLive}
-                        aria-label={`LIVE — CLICK TO KILL: Tier 0${tier.id} ${tier.name}`}
+                        aria-label={`LIVE — CLICK TO SWITCH OFF: Tier 0${tier.id} ${tier.name}`}
                         className="inline-flex items-center gap-2 px-4 py-2 bg-[#2EE6A6] text-[#0B2A20] font-mono text-xs font-extrabold uppercase tracking-wider cursor-pointer border border-[#2EE6A6] hover:bg-[#25C78F] active:bg-[#1EAE7C] min-h-[44px] transition-colors"
                       >
                         <span className="w-2 h-2 bg-[#0B2A20]" aria-hidden="true" />
-                        <span>LIVE — CLICK TO KILL</span>
+                        <span>LIVE — CLICK TO SWITCH OFF</span>
                       </button>
                     ) : isFlashingCoral ? (
                       <span className="inline-flex items-center px-3 py-1.5 bg-[#FF5A36] text-[#16161D] font-mono text-xs font-bold uppercase">
-                        KILLING...
+                        SWITCHING OFF...
                       </span>
                     ) : isKilled ? (
                       <span className="inline-flex items-center px-3 py-1.5 bg-[#16161D] text-[#F7F5F2] font-mono text-xs font-bold line-through">
-                        KILLED
+                        SWITCHED OFF
                       </span>
                     ) : (
                       <span className="inline-flex items-center px-3 py-1.5 bg-[#E8E3DC] text-[#55555F] font-mono text-xs font-medium">
@@ -204,7 +204,7 @@ export const BreakATierDemo: React.FC = () => {
         </div>
 
         <div className="text-xs font-mono text-[#55555F] pt-2">
-          Simulation of 7-tier circuit-breaker state machine. Click the live tier to simulate runtime network, hardware, or model failure.
+          Interactive 7-tier fallback simulation. Switch off the active tier to watch traffic route cleanly to the next tier.
         </div>
       </Container>
     </Section>

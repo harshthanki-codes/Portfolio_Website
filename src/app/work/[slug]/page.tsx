@@ -6,7 +6,6 @@ import { getProjectBySlug, getAllProjects } from '@/data/projects';
 import { Container } from '@/components/ui/Container';
 import { Section } from '@/components/ui/Section';
 import { Label } from '@/components/ui/Label';
-import { Button } from '@/components/ui/Button';
 
 interface CaseStudyProps {
   params: Promise<{ slug: string }>;
@@ -27,7 +26,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: CaseStudyProps): Promise<Metadata> {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
-  if (!project) return { title: 'Project Not Found | Harsh Thanki' };
+  if (!project) return { title: 'Project Unavailable | Harsh Thanki' };
 
   return {
     title: `${project.title} | Harsh Thanki`,
@@ -47,7 +46,7 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
   const currentIndex = allProjects.findIndex(
     (p) => p.slug === project.slug || (p.aliases && p.aliases.includes(project.slug))
   );
-  const nextProject = allProjects[(currentIndex + 1) % allProjects.length];
+  const anotherProject = allProjects[(currentIndex + 1) % allProjects.length];
 
   return (
     <article className="min-h-screen bg-[#F7F5F2] text-[#16161D]">
@@ -128,25 +127,25 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
       {/* 2. PAPER BODY: Editorial Narrative Max 62ch */}
       <Section tone="paper" className="py-16 sm:py-24 bg-[#F7F5F2]">
         <Container className="space-y-16 max-w-4xl">
-          {/* Section: The Problem */}
+          {/* Section: Context & Scope */}
           <section className="space-y-4">
             <div className="border-b border-[#E8E3DC] pb-3">
-              <Label tone="muted">01 // THE PROBLEM</Label>
+              <Label tone="muted">01 // CONTEXT</Label>
               <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#16161D]">
-                Problem Context & Hard Constraints
+                System Context & Requirements
               </h2>
             </div>
             <p className="font-body text-lg text-[#16161D] leading-relaxed max-w-[62ch]">
-              {project.problem}
+              {project.context}
             </p>
           </section>
 
-          {/* Section: How It Works + Simple Inline SVG Diagram */}
+          {/* Section: System Architecture + Simple Inline SVG Diagram */}
           <section className="space-y-6">
             <div className="border-b border-[#E8E3DC] pb-3">
               <Label tone="muted">02 // ARCHITECTURE</Label>
               <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#16161D]">
-                How It Works
+                System Architecture
               </h2>
             </div>
             <p className="font-body text-base text-[#16161D] leading-relaxed max-w-[62ch]">
@@ -199,12 +198,12 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
             </div>
           </section>
 
-          {/* Section: Decisions I Made (each with "Rejected:" line) */}
+          {/* Section: How it works */}
           <section className="space-y-6">
             <div className="border-b border-[#E8E3DC] pb-3">
-              <Label tone="muted">03 // DECISIONS & REJECTIONS</Label>
+              <Label tone="muted">03 // HOW IT WORKS</Label>
               <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#16161D]">
-                Architectural Decisions
+                How it works
               </h2>
             </div>
 
@@ -215,25 +214,17 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
                   className="p-6 border border-[#16161D] bg-[#E8E3DC] space-y-3"
                 >
                   <div className="font-display font-bold text-lg text-[#16161D]">
-                    Decision 0{idx + 1}: {d.decision}
+                    0{idx + 1}. {d.decision}
                   </div>
                   <p className="font-body text-sm text-[#16161D]/85 leading-relaxed max-w-[62ch]">
-                    <strong>Rationale:</strong> {d.why}
+                    <strong>Why it works:</strong> {d.why}
                   </p>
-                  <div className="pt-3 border-t border-[#16161D]/20 font-mono text-xs space-y-1">
-                    <div className="text-[#16161D]">
-                      <strong>Rejected:</strong> {d.rejectedAlternative}
-                    </div>
-                    <div className="text-[#55555F]">
-                      <strong>Reason for Rejection:</strong> {d.rejectionReason}
-                    </div>
-                  </div>
                 </div>
               ))}
             </div>
           </section>
 
-          {/* Section: Results Table (Mine vs Baseline vs Delta) */}
+          {/* Section: Results Table (Achievements & Advantage) */}
           <section className="space-y-4">
             <div className="border-b border-[#E8E3DC] pb-3">
               <Label tone="muted">04 // RESULTS</Label>
@@ -247,18 +238,16 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
                 <thead className="bg-[#16161D] text-[#F7F5F2] uppercase text-[11px] tracking-wider">
                   <tr>
                     <th className="p-4">Evaluation Metric</th>
-                    <th className="p-4">My Implementation</th>
-                    <th className="p-4">Baseline Reference</th>
-                    <th className="p-4">Honest Delta</th>
+                    <th className="p-4">Achieved Result</th>
+                    <th className="p-4">Advantage & Scope</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E8E3DC] bg-white text-[#16161D]">
                   {project.results.map((r, idx) => (
                     <tr key={idx} className="hover:bg-[#F7F5F2] transition-colors">
                       <td className="p-4 font-bold">{r.metric}</td>
-                      <td className="p-4 font-bold text-[#16161D]">{r.mine}</td>
-                      <td className="p-4 text-[#55555F]">{r.baseline}</td>
-                      <td className="p-4 font-semibold text-[#16161D]">{r.delta}</td>
+                      <td className="p-4 font-bold text-[#16161D]">{r.result}</td>
+                      <td className="p-4 text-[#55555F]">{r.detail}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -268,54 +257,6 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
             <p className="font-mono text-xs text-[#55555F] pt-1">
               {project.resultsMethod}
             </p>
-          </section>
-
-          {/* Section: What Went Wrong */}
-          <section className="space-y-4">
-            <div className="border-b border-[#E8E3DC] pb-3">
-              <Label tone="muted">05 // POSTMORTEMS</Label>
-              <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#16161D]">
-                What Went Wrong
-              </h2>
-            </div>
-
-            <div className="space-y-4">
-              {project.whatWentWrong.map((f, idx) => (
-                <div
-                  key={idx}
-                  className="p-6 border-2 border-[#16161D] bg-[#E8E3DC] text-[#16161D] space-y-2"
-                >
-                  <div className="font-mono text-xs font-bold uppercase tracking-wider">
-                    INCIDENT 0{idx + 1}: {f.failure}
-                  </div>
-                  <p className="font-body text-sm leading-relaxed max-w-[62ch]">
-                    <strong>Root Cause:</strong> {f.rootCause}
-                  </p>
-                  <p className="font-body text-sm font-bold pt-2 border-t border-[#16161D]/20 leading-relaxed max-w-[62ch]">
-                    <strong>Resolution:</strong> {f.resolution}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Section: What I Would Do Next */}
-          <section className="space-y-4">
-            <div className="border-b border-[#E8E3DC] pb-3">
-              <Label tone="muted">06 // ROADMAP</Label>
-              <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#16161D]">
-                What I Would Do Next
-              </h2>
-            </div>
-
-            <ul className="space-y-3 font-body text-base text-[#16161D]">
-              {project.whatNext.map((step, idx) => (
-                <li key={idx} className="flex items-start gap-3">
-                  <span className="font-mono font-bold text-[#FF5A36]">›</span>
-                  <span className="leading-relaxed max-w-[62ch]">{step}</span>
-                </li>
-              ))}
-            </ul>
           </section>
 
           {/* Bottom Navigation */}
@@ -328,10 +269,10 @@ export default async function CaseStudyPage({ params }: CaseStudyProps) {
             </NextLink>
 
             <NextLink
-              href={`/work/${nextProject.slug}`}
+              href={`/work/${anotherProject.slug}`}
               className="text-[#16161D] hover:text-[#55555F] font-bold"
             >
-              Next Project: {nextProject.title} →
+              Explore Case Study: {anotherProject.title} →
             </NextLink>
           </div>
         </Container>
