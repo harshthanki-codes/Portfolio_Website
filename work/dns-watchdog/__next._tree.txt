@@ -1,8 +1,8 @@
 :HL["/Portfolio_Website/_next/static/media/313510e2713fb214-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/Portfolio_Website/_next/static/media/558ca1a6aa3cb55e-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/Portfolio_Website/_next/static/media/9d5a263311222317-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/Portfolio_Website/_next/static/css/025e2b6b03e33cf5.css","style"]
+:HL["/Portfolio_Website/_next/static/media/6f8a5384812b7b89-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Portfolio_Website/_next/static/css/314db8c3f3109e4a.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"dns-watchdog","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"work","h":96,"c":"$Q2"}]]
-0:{"b":"iYuZ72u2NXA3uQoJ2VS2k","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"QdNV34RjiQaAmgHcUp082","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
