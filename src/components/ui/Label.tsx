@@ -12,13 +12,9 @@ export const Label: React.FC<LabelProps> = ({
   children,
   ...props
 }) => {
-  // On paper, coral text is forbidden.
-  // 'default': inherits context text
-  // 'muted': #55555F on paper, #B9B9C4 on ink
-  // 'coral': only used on ink where contrast is strong
   const toneClasses = {
     default: 'text-current',
-    muted: 'text-[#55555F] [data-tone="ink"]_&:text-[#B9B9C4]',
+    muted: 'text-[var(--text-muted-paper)] [data-tone="ink"]_&:text-[var(--text-muted-ink)]',
     coral: 'text-[#FF5A36]',
   };
 

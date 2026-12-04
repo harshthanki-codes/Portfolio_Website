@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Container } from '@/components/ui/Container';
-import { Section } from '@/components/ui/Section';
 
 interface ProofItem {
   id: string;
@@ -45,8 +44,14 @@ const PROOF_ITEMS: ProofItem[] = [
   },
 ];
 
+function isMethodFilled(method: string): boolean {
+  const trimmed = method.trim();
+  return trimmed.length > 0 && !(trimmed.startsWith('[') && trimmed.endsWith(']'));
+}
+
 export const ProofStrip: React.FC = () => {
   const [hasAnimated, setHasAnimated] = useState(false);
+  const [countComplete, setCountComplete] = useState(false);
   const [counts, setCounts] = useState<number[]>([8.7, 96.8, 140]);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -54,6 +59,8 @@ export const ProofStrip: React.FC = () => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (mq.matches) {
       setHasAnimated(true);
+      setCountComplete(true);
+      setCounts([8.7, 96.8, 140]);
       return;
     }
 
@@ -67,7 +74,6 @@ export const ProofStrip: React.FC = () => {
           const animate = (currentTime: number) => {
             const elapsed = currentTime - startTime;
             const progress = Math.min(elapsed / duration, 1);
-            // Ease out cubic
             const ease = 1 - Math.pow(1 - progress, 3);
 
             setCounts([
@@ -80,6 +86,7 @@ export const ProofStrip: React.FC = () => {
               requestAnimationFrame(animate);
             } else {
               setCounts([8.7, 96.8, 140]);
+              setCountComplete(true);
             }
           };
 
@@ -115,6 +122,8 @@ export const ProofStrip: React.FC = () => {
                 ? `${currentNum.toFixed(1)}${item.suffix}`
                 : `${item.prefix || ''}${currentNum}${item.suffix}`;
 
+            const verified = countComplete && isMethodFilled(item.methodPlaceholder);
+
             return (
               <div
                 key={item.id}
@@ -123,7 +132,7 @@ export const ProofStrip: React.FC = () => {
                 {/* Giant Coral Number: clamp(3.5rem, 8vw, 7rem) */}
                 <div
                   aria-label={item.displayValue}
-                  className="font-display font-extrabold text-[clamp(3.5rem,8vw,7rem)] text-[#FF5A36] leading-[0.92] tracking-[-0.04em] select-none"
+                  className="font-display font-extrabold text-[clamp(3.5rem,8vw,7rem)] text-[#FF5A36] leading-[0.92] tracking-[-0.04em] select-none tabular-nums"
                 >
                   {formatted}
                 </div>
@@ -133,12 +142,21 @@ export const ProofStrip: React.FC = () => {
                   {item.sentence}
                 </p>
 
-                {/* Mono Method line in muted-ink with Coral Outline on placeholder */}
-                <div className="font-mono text-xs text-[#B9B9C4] pt-2 border-t border-[#2D2D38]/60">
-                  <span>Method: </span>
-                  <span className="inline-block border border-[#FF5A36] px-1.5 py-0.5 text-[#F7F5F2] tracking-normal font-mono text-[11px]">
-                    {item.methodPlaceholder}
-                  </span>
+                {/* Mono Method line in muted-ink with Coral Outline on placeholder + Verified Mint dot when filled */}
+                <div className="font-mono text-xs text-[#B9B9C4] pt-2 border-t border-[#2D2D38]/60 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span>Method: </span>
+                    <span className="inline-block border border-[#FF5A36] px-1.5 py-0.5 text-[#F7F5F2] tracking-normal font-mono text-[11px]">
+                      {item.methodPlaceholder}
+                    </span>
+                  </div>
+
+                  {verified && (
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#2EE6A6] font-bold">
+                      <span className="w-2 h-2 bg-[#2EE6A6]" aria-hidden="true" />
+                      <span>Verified</span>
+                    </span>
+                  )}
                 </div>
               </div>
             );

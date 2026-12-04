@@ -3,7 +3,10 @@ import { Bricolage_Grotesque, Hanken_Grotesk, JetBrains_Mono } from 'next/font/g
 import '@/styles/globals.css';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { CommandPalette } from '@/components/ui/CommandPalette';
+import { RevealObserver } from '@/components/motion/RevealObserver';
 import { SITE } from '@/lib/site';
+import { assetPath } from '@/lib/paths';
 
 // Bricolage Grotesque (display 800/700)
 const bricolage = Bricolage_Grotesque({
@@ -83,6 +86,8 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: {
@@ -94,7 +99,12 @@ export default function RootLayout({
       className={`${bricolage.variable} ${hanken.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-[#F7F5F2] text-[#16161D] font-body antialiased selection:bg-[#FF5A36] selection:text-[#16161D] relative">
+      <head>
+        <link rel="icon" href={assetPath('/favicon.svg')} type="image/svg+xml" />
+        <link rel="alternate icon" href={assetPath('/favicon.ico')} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-screen bg-[var(--surface-paper)] text-[var(--text-paper)] font-body antialiased selection:bg-[#FF5A36] selection:text-[#16161D] relative">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-50 px-4 py-2 bg-[#FF5A36] text-[#16161D] font-mono text-xs font-bold border border-[#16161D]"
@@ -107,6 +117,8 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
         />
+        <RevealObserver />
+        <CommandPalette />
         <Header />
         <main id="main-content" tabIndex={-1} className="outline-none">
           {children}

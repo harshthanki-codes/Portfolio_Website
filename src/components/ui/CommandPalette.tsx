@@ -1,205 +1,396 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
-import { useRouter } from 'next/navigation';
-import { Search, Command, X, ArrowRight, FileText, Code2, Mail, ExternalLink } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { PROJECTS_DATA } from '@/data/projects';
-import { EMAIL } from '@/lib/site';
+import { EMAIL, SITE } from '@/lib/site';
 
-interface CommandItem {
+interface PaletteAction {
   id: string;
-  title: string;
-  category: 'Projects' | 'Navigation' | 'Actions';
-  shortcut?: string;
-  icon: React.ReactNode;
-  action: () => void;
+  label: string;
+  group: 'Jump' | 'Case Studies' | 'Actions';
+  hint: string;
+  keywords: string;
+  run: () => void;
+}
+
+/**
+ * Hand-written fuzzy scorer: prefers exact prefix > word start > substring > ordered chars.
+ */
+function fuzzyScore(query: string, target: string): number {
+  const q = query.trim().toLowerCase();
+  if (!q) return 1;
+  const t = target.toLowerCase();
+
+  if (t.startsWith(q)) return 100 - t.length * 0.01;
+  const wordIdx = t.indexOf(` ${q}`);
+  if (wordIdx !== -1) return 85 - wordIdx * 0.05;
+  const subIdx = t.indexOf(q);
+  if (subIdx !== -1) return 70 - subIdx * 0.05;
+
+  let qi = 0;
+  let score = 45;
+  let lastMatch = -1;
+  for (let ti = 0; ti < t.length && qi < q.length; ti++) {
+    if (t[ti] === q[qi]) {
+      if (lastMatch !== -1) {
+        score -= (ti - lastMatch - 1) * 0.5;
+      }
+      lastMatch = ti;
+      qi++;
+    }
+  }
+  return qi === q.length ? Math.max(score, 1) : 0;
 }
 
 export const CommandPalette: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [copiedNotice, setCopiedNotice] = useState(false);
+
   const router = useRouter();
+  const pathname = usePathname();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  const commandItems: CommandItem[] = [
-    // Navigation
-    {
-      id: 'nav-home',
-      title: 'Go to Overview (Home)',
-      category: 'Navigation',
-      shortcut: 'GH',
-      icon: <ArrowRight className="w-4 h-4 text-[var(--accent)]" />,
-      action: () => router.push('/'),
-    },
-    {
-      id: 'nav-design',
-      title: 'Design System & Token Catalog',
-      category: 'Navigation',
-      shortcut: 'GD',
-      icon: <Code2 className="w-4 h-4 text-[var(--accent)]" />,
-      action: () => router.push('/design'),
-    },
-    {
-      id: 'nav-eval',
-      title: 'Model Evaluation Dashboard (/eval)',
-      category: 'Navigation',
-      shortcut: 'GE',
-      icon: <Code2 className="w-4 h-4 text-[var(--accent)]" />,
-      action: () => router.push('/eval'),
-    },
-    {
-      id: 'action-resume',
-      title: 'View Engineering Resume (PDF)',
-      category: 'Actions',
-      shortcut: 'VR',
-      icon: <FileText className="w-4 h-4 text-emerald-400" />,
-      action: () => window.open('/Harsh_Thanki_Resume.pdf', '_blank'),
-    },
-    {
-      id: 'action-email',
-      title: 'Copy Email Address to Clipboard',
-      category: 'Actions',
-      shortcut: 'CE',
-      icon: <Mail className="w-4 h-4 text-amber-400" />,
-      action: () => {
-        navigator.clipboard.writeText(EMAIL);
-        alert(`Email copied to clipboard: ${EMAIL}`);
-      },
-    },
-    // Projects
-    ...PROJECTS_DATA.map((project) => ({
-      id: `proj-${project.slug}`,
-      title: `Case Study: ${project.title}`,
-      category: 'Projects' as const,
-      shortcut: project.status,
-      icon: <ExternalLink className="w-4 h-4 text-[var(--text-tertiary)]" />,
-      action: () => router.push(`/work/${project.slug}`),
-    })),
-  ];
+  const closePalette = useCallback(() => {
+    setIsOpen(false);
+    setQuery('');
+    setSelectedIndex(0);
+    setTimeout(() => {
+      previousFocusRef.current?.focus();
+    }, 0);
+  }, []);
 
-  const filteredItems = commandItems.filter((item) =>
-    item.title.toLowerCase().includes(query.toLowerCase()) ||
-    item.category.toLowerCase().includes(query.toLowerCase())
+  const openPalette = useCallback(() => {
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    setIsOpen(true);
+    setSelectedIndex(0);
+  }, []);
+
+  const jumpToSection = useCallback(
+    (hash: string) => {
+      const id = hash.replace('#', '');
+      const onHome = pathname === '/' || pathname === '' || pathname === `${SITE.basePath}/`;
+      if (onHome) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          closePalette();
+          return;
+        }
+      }
+      router.push(`/${hash}`);
+      closePalette();
+    },
+    [pathname, router, closePalette]
   );
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        setIsOpen((prev) => !prev);
+  const navigateWithTransition = useCallback(
+    (href: string) => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
+      if (!reduced && typeof doc.startViewTransition === 'function') {
+        doc.startViewTransition(() => router.push(href));
+      } else {
+        router.push(href);
       }
-      if (e.key === 'Escape' && isOpen) {
-        setIsOpen(false);
+      closePalette();
+    },
+    [router, closePalette]
+  );
+
+  const actions = useMemo<PaletteAction[]>(
+    () => [
+      {
+        id: 'jump-work',
+        label: 'Jump to Work',
+        group: 'Jump',
+        hint: '#work',
+        keywords: 'work projects portfolio systems',
+        run: () => jumpToSection('#work'),
+      },
+      {
+        id: 'jump-about',
+        label: 'Jump to About',
+        group: 'Jump',
+        hint: '#about',
+        keywords: 'about experience timeline terminal harsh',
+        run: () => jumpToSection('#about'),
+      },
+      {
+        id: 'jump-contact',
+        label: 'Jump to Contact',
+        group: 'Jump',
+        hint: '#contact',
+        keywords: 'contact email hire talk',
+        run: () => jumpToSection('#contact'),
+      },
+      ...PROJECTS_DATA.map((p) => ({
+        id: `project-${p.slug}`,
+        label: p.title,
+        group: 'Case Studies' as const,
+        hint: p.keyMetric,
+        keywords: `${p.tag} ${p.stack.join(' ')} ${p.slug}`,
+        run: () => navigateWithTransition(`/work/${p.slug}/`),
+      })),
+      {
+        id: 'action-copy-email',
+        label: copiedNotice ? `Copied ${EMAIL}` : 'Copy email',
+        group: 'Actions',
+        hint: EMAIL,
+        keywords: 'email mailto copy address',
+        run: () => {
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(EMAIL).catch(() => {});
+          }
+          setCopiedNotice(true);
+          setTimeout(() => setCopiedNotice(false), 1800);
+        },
+      },
+      {
+        id: 'action-github',
+        label: 'Open GitHub',
+        group: 'Actions',
+        hint: '↗',
+        keywords: 'github code repositories',
+        run: () => {
+          window.open(SITE.github, '_blank', 'noopener,noreferrer');
+          closePalette();
+        },
+      },
+      {
+        id: 'action-linkedin',
+        label: 'Open LinkedIn',
+        group: 'Actions',
+        hint: '↗',
+        keywords: 'linkedin profile social',
+        run: () => {
+          window.open(SITE.linkedin, '_blank', 'noopener,noreferrer');
+          closePalette();
+        },
+      },
+      {
+        id: 'action-resume',
+        label: 'Download resume',
+        group: 'Actions',
+        hint: 'PDF',
+        keywords: 'resume cv pdf download',
+        run: () => {
+          window.open(SITE.resumePdf, '_blank', 'noopener,noreferrer');
+          closePalette();
+        },
+      },
+    ],
+    [copiedNotice, jumpToSection, navigateWithTransition, closePalette]
+  );
+
+  const filtered = useMemo(() => {
+    if (!isOpen) return [];
+    if (!query.trim()) return actions;
+    return actions
+      .map((item) => ({
+        item,
+        score: Math.max(
+          fuzzyScore(query, item.label),
+          fuzzyScore(query, `${item.group} ${item.keywords}`)
+        ),
+      }))
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((entry) => entry.item);
+  }, [isOpen, actions, query]);
+
+  // Global Cmd/Ctrl+K and Header button event listener
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (isOpen) closePalette();
+        else openPalette();
+      } else if (e.key === 'Escape' && isOpen) {
+        e.preventDefault();
+        closePalette();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
 
+    const onOpenEvent = () => openPalette();
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('open-command-palette', onOpenEvent);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('open-command-palette', onOpenEvent);
+    };
+  }, [isOpen, openPalette, closePalette]);
+
+  // Focus input & lock scroll while dialog is open
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-      setSelectedIndex(0);
-    } else {
-      setQuery('');
-    }
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const id = setTimeout(() => inputRef.current?.focus(), 10);
+    return () => {
+      clearTimeout(id);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [isOpen]);
 
-  const handleKeyDownList = (e: React.KeyboardEvent) => {
+  // Focus trap + Arrow/Enter navigation inside dialog
+  const handleDialogKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev + 1) % (filteredItems.length || 1));
+      if (filtered.length > 0) {
+        setSelectedIndex((prev) => (prev + 1) % filtered.length);
+      }
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev - 1 + filteredItems.length) % (filteredItems.length || 1));
-    } else if (e.key === 'Enter' && filteredItems[selectedIndex]) {
+      if (filtered.length > 0) {
+        setSelectedIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+      }
+    } else if (e.key === 'Enter' && filtered[selectedIndex]) {
       e.preventDefault();
-      filteredItems[selectedIndex].action();
-      setIsOpen(false);
+      filtered[selectedIndex].run();
+    } else if (e.key === 'Tab') {
+      const container = dialogRef.current;
+      if (!container) return;
+      const focusable = Array.from(
+        container.querySelectorAll<HTMLElement>('input, button')
+      ).filter((el) => !el.hasAttribute('disabled'));
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   };
 
   if (!isOpen) return null;
 
+  const activeItem = filtered[selectedIndex];
+  const activeOptionId = activeItem ? `palette-option-${activeItem.id}` : undefined;
+
   return (
     <div
+      data-tone="ink"
       role="dialog"
       aria-modal="true"
-      aria-label="Command Palette"
-      className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-black/60 backdrop-blur-sm"
-      onClick={() => setIsOpen(false)}
+      aria-labelledby="command-palette-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16161D]/80"
+      onClick={closePalette}
     >
       <div
-        className="w-full max-w-xl bg-[var(--surface)] border border-[var(--border-strong)] rounded-[var(--radius-sm)] shadow-[var(--shadow-lg)] overflow-hidden"
+        ref={dialogRef}
+        className="w-full max-w-xl bg-[#16161D] text-[#F7F5F2] border-2 border-[#2D2D38] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
-        onKeyDown={handleKeyDownList}
+        onKeyDown={handleDialogKeyDown}
       >
-        <div className="flex items-center px-4 py-3 border-b border-[var(--border)] gap-2">
-          <Search className="w-4 h-4 text-[var(--accent)] shrink-0" />
+        <h2 id="command-palette-title" className="sr-only">
+          Command Palette
+        </h2>
+
+        {/* Search Input Row */}
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#2D2D38]">
+          <span className="font-mono text-xs font-bold text-[#FF5A36] select-none" aria-hidden="true">
+            ⌘K
+          </span>
+          <label htmlFor="command-palette-input" className="sr-only">
+            Search commands, sections, and case studies
+          </label>
           <input
             ref={inputRef}
+            id="command-palette-input"
             type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="command-palette-list"
+            aria-activedescendant={activeOptionId}
+            aria-autocomplete="list"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Type a command or search case studies..."
-            className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none font-mono"
+            placeholder="Jump to work, case studies, or actions..."
+            className="w-full bg-transparent text-sm text-[#F7F5F2] placeholder:text-[#B9B9C4]/70 outline-none font-mono"
           />
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono text-[var(--text-tertiary)] bg-[var(--surface-raised)] border border-[var(--border)] rounded-[var(--radius-xs)]">
-            ESC
-          </kbd>
           <button
-            onClick={() => setIsOpen(false)}
+            type="button"
+            onClick={closePalette}
             aria-label="Close command palette"
-            className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+            className="px-2 py-1 border border-[#2D2D38] font-mono text-[10px] uppercase tracking-wider text-[#B9B9C4] hover:text-[#F7F5F2] hover:border-[#F7F5F2] cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            ESC
           </button>
         </div>
 
-        <div className="max-h-80 overflow-y-auto p-2 space-y-1">
-          {filteredItems.length === 0 ? (
-            <div className="p-6 text-center text-sm text-[var(--text-tertiary)] font-mono">
+        {/* Option List */}
+        <div
+          id="command-palette-list"
+          role="listbox"
+          aria-label="Available commands"
+          className="max-h-80 overflow-y-auto p-2 space-y-1"
+        >
+          {filtered.length === 0 ? (
+            <div className="p-6 text-center font-mono text-xs text-[#B9B9C4]">
               No matching commands found.
             </div>
           ) : (
-            filteredItems.map((item, idx) => (
-              <button
-                key={item.id}
-                onClick={() => {
-                  item.action();
-                  setIsOpen(false);
-                }}
-                onMouseEnter={() => setSelectedIndex(idx)}
-                className={`w-full flex items-center justify-between px-3 py-2 text-left rounded-[var(--radius-xs)] text-sm font-mono transition-colors ${
-                  idx === selectedIndex
-                    ? 'bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--accent-border)]'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]'
-                }`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  {item.icon}
-                  <span className="truncate">{item.title}</span>
-                </div>
-                {item.shortcut && (
-                  <span className="text-[10px] uppercase tracking-wider text-[var(--text-tertiary)] font-mono shrink-0 ml-2">
-                    {item.shortcut}
+            filtered.map((item, idx) => {
+              const isSelected = idx === selectedIndex;
+              return (
+                <button
+                  key={item.id}
+                  id={`palette-option-${item.id}`}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => item.run()}
+                  onMouseEnter={() => setSelectedIndex(idx)}
+                  className={`w-full flex items-center justify-between gap-4 px-3 py-2.5 text-left font-mono text-xs transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#FF5A36] text-[#16161D] font-bold'
+                      : 'text-[#F7F5F2] hover:bg-[#22222C]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`text-[10px] uppercase tracking-wider shrink-0 ${
+                        isSelected ? 'text-[#16161D]/80' : 'text-[#B9B9C4]'
+                      }`}
+                    >
+                      {item.group}
+                    </span>
+                    <span className="truncate">{item.label}</span>
+                  </div>
+                  <span
+                    className={`text-[11px] shrink-0 ${
+                      isSelected ? 'text-[#16161D]' : 'text-[#B9B9C4]'
+                    }`}
+                  >
+                    {item.hint}
                   </span>
-                )}
-              </button>
-            ))
+                </button>
+              );
+            })
           )}
         </div>
 
-        <div className="px-4 py-2 border-t border-[var(--border)] bg-[var(--surface-raised)] flex items-center justify-between text-[11px] font-mono text-[var(--text-tertiary)]">
-          <div className="flex items-center gap-3">
+        {/* Footer Hints */}
+        <div className="px-4 py-2.5 border-t border-[#2D2D38] bg-[#111116] flex items-center justify-between font-mono text-[11px] text-[#B9B9C4]">
+          <div className="flex items-center gap-4">
             <span>↑↓ Navigate</span>
-            <span>↵ Select</span>
+            <span>↵ Run</span>
+            <span>ESC Close</span>
           </div>
-          <span>Engineering Systems Palette</span>
+          {copiedNotice && <span className="text-[#2EE6A6] font-bold">Copied!</span>}
         </div>
       </div>
     </div>

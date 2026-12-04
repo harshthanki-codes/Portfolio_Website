@@ -4,6 +4,7 @@ import React from 'react';
 import { Container } from '@/components/ui/Container';
 import { Section } from '@/components/ui/Section';
 import { Label } from '@/components/ui/Label';
+import { AskHarshTerminal } from '@/components/home/AskHarshTerminal';
 
 interface TimelineEntry {
   id: string;
@@ -64,9 +65,10 @@ export const AboutSection: React.FC = () => {
           </p>
         </div>
 
-        {/* Timeline with 2px Coral Left Rule */}
-        <div className="pt-6">
-          <div className="border-l-2 border-[#FF5A36] pl-6 sm:pl-10 space-y-10 max-w-[62ch]">
+        {/* Timeline & Ask About Harsh Terminal Grid */}
+        <div className="pt-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          {/* Timeline with 2px Coral Left Rule */}
+          <div className="lg:col-span-7 border-l-2 border-[#FF5A36] pl-6 sm:pl-10 space-y-10 max-w-[62ch]">
             {TIMELINE.map((item) => (
               <div key={item.id} className="relative space-y-2">
                 {/* Period Badge */}
@@ -95,6 +97,11 @@ export const AboutSection: React.FC = () => {
                 )}
               </div>
             ))}
+          </div>
+
+          {/* Interactive Local JSON Terminal */}
+          <div className="lg:col-span-5 w-full">
+            <AskHarshTerminal />
           </div>
         </div>
       </Container>

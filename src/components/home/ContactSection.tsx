@@ -48,12 +48,12 @@ export const ContactSection: React.FC = () => {
 
         {/* Enormous Display: "Let's talk." */}
         <h2 className="type-hero text-[#16161D] select-none reveal-heading">
-          Let's talk.
+          Let&apos;s talk.
         </h2>
 
         {/* Body Text */}
         <p className="type-body text-[#16161D] font-medium leading-relaxed max-w-[62ch]">
-          Open to AI engineer roles and freelance projects. Tell me what you're building.
+          Open to AI engineer roles and freelance projects. Tell me what you&apos;re building.
         </p>
 
         {/* Email as selectable mono text with Copy button */}
@@ -71,16 +71,23 @@ export const ContactSection: React.FC = () => {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center justify-center min-h-[48px] px-6 bg-[#16161D] text-[#F7F5F2] font-mono text-xs font-bold uppercase tracking-wider cursor-pointer border border-[#16161D] hover:bg-[#252530] active:bg-[#0E0E12] transition-colors shrink-0"
+                className={`inline-flex items-center justify-center min-h-[48px] px-6 font-mono text-xs font-bold uppercase tracking-wider cursor-pointer border-2 border-[#16161D] transition-colors shrink-0 ${
+                  copied
+                    ? 'bg-[#FF5A36] text-[#16161D]'
+                    : 'bg-[#16161D] text-[#F7F5F2] hover:bg-[#252530] active:bg-[#0E0E12]'
+                }`}
                 aria-label="Copy email address to clipboard"
               >
                 {copied ? 'Copied' : 'Copy'}
               </button>
             </div>
+            <span className="sr-only" aria-live="polite">
+              {copied ? `Copied ${EMAIL} to clipboard` : ''}
+            </span>
           </div>
         </div>
 
-        {/* External Links: GitHub & LinkedIn (No contact form as instructed) */}
+        {/* External Links: GitHub & LinkedIn */}
         <div className="pt-6 border-t border-[#16161D]/20 flex flex-wrap items-center gap-8 font-mono text-xs font-bold text-[#16161D]">
           <a
             href={SITE.github}

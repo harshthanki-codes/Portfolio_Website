@@ -20,8 +20,13 @@
   --font-mono: var(--font-jetbrains), monospace;
 }
 
+@view-transition {
+  navigation: auto;
+}
+
 @layer base {
-  :root {
+  :root,
+  [data-theme="light"] {
     --paper: #F7F5F2;
     --ink: #16161D;
     --coral: #FF5A36;
@@ -35,21 +40,44 @@
     --lilac: #D9CCFF;
     --lilac-text: #241447;
     --radius: 0px;
+
+    /* Semantic light/dark role-swap tokens */
+    --surface-paper: #F7F5F2;
+    --surface-ink: #16161D;
+    --surface-sand: #E8E3DC;
+    --surface-card: #FFFFFF;
+    --text-paper: #16161D;
+    --text-ink: #F7F5F2;
+    --text-muted-paper: #55555F;
+    --text-muted-ink: #B9B9C4;
+    --border-paper: #E8E3DC;
+    --border-ink: #2D2D38;
+    --border-strong: #16161D;
   }
 
-  * {
-    border-radius: 0 !important;
+  [data-theme="dark"] {
+    --surface-paper: #16161D;
+    --surface-ink: #101016;
+    --surface-sand: #22222C;
+    --surface-card: #1D1D26;
+    --text-paper: #F7F5F2;
+    --text-ink: #F7F5F2;
+    --text-muted-paper: #B9B9C4;
+    --text-muted-ink: #B9B9C4;
+    --border-paper: #2D2D38;
+    --border-ink: #2D2D38;
+    --border-strong: #F7F5F2;
   }
 
   html {
     scroll-behavior: smooth;
-    background-color: var(--paper);
-    color: var(--ink);
+    background-color: var(--surface-paper);
+    color: var(--text-paper);
   }
 
   body {
-    background-color: var(--paper);
-    color: var(--ink);
+    background-color: var(--surface-paper);
+    color: var(--text-paper);
     font-family: var(--font-body);
     font-size: 18px;
     line-height: 1.6;
@@ -62,6 +90,13 @@
   /* Keyboard focus states: 3px coral outline on paper by default */
   *:focus-visible {
     outline: 3px solid #FF5A36 !important;
+    outline-offset: 2px !important;
+  }
+
+  /* Dark theme paper sections become ink, so use 3px paper outline */
+  [data-theme="dark"] [data-tone="paper"] *:focus-visible,
+  [data-theme="dark"] header *:focus-visible {
+    outline: 3px solid #F7F5F2 !important;
     outline-offset: 2px !important;
   }
 
@@ -131,11 +166,11 @@
 
 /* Hairline border utility */
 .hairline-sand {
-  border-color: #E8E3DC;
+  border-color: var(--border-paper);
 }
 
 .hairline-ink {
-  border-color: #16161D;
+  border-color: var(--border-strong);
 }
 
 .hairline-subtle-ink {
@@ -181,25 +216,100 @@
   will-change: transform;
 }
 
-/* Phase 7: Headings slide up 16px and fade in once (500ms) */
+/* Section headings reveal once with a 500ms clip-path wipe */
 .reveal-heading {
+  clip-path: inset(0 0 100% 0);
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+  transition: clip-path 500ms cubic-bezier(0.16, 1, 0.3, 1), opacity 350ms ease;
 }
 
 .reveal-heading.is-visible {
+  clip-path: inset(0 0 0 0);
   opacity: 1;
-  transform: translateY(0);
+}
+
+/* Case study SVG line drawing in order */
+.svg-draw-line {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  transition: stroke-dashoffset 450ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.svg-draw-line.is-drawn {
+  stroke-dashoffset: 0;
+}
+
+.svg-draw-arrow {
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.svg-draw-arrow.is-drawn {
+  opacity: 1;
+}
+
+/* Interactive Project Card spotlight and outcome highlight */
+.project-card-interactive {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.project-card-spotlight {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 90, 54, 0.12),
+    transparent 70%
+  );
+}
+
+.project-card-interactive:hover .project-card-spotlight,
+.project-card-interactive:focus-visible .project-card-spotlight {
+  opacity: 1;
+}
+
+.project-card-outcome {
+  border-left: 2px solid transparent;
+  padding-left: 0.625rem;
+  transition: border-color 200ms ease, transform 200ms ease;
+}
+
+.project-card-interactive:hover .project-card-outcome,
+.project-card-interactive:focus-visible .project-card-outcome {
+  border-left-color: #FF5A36;
+  transform: translateY(-1px);
 }
 
 /* Respect prefers-reduced-motion everywhere */
 @media (prefers-reduced-motion: reduce) {
   .reveal-heading {
+    clip-path: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
+  .svg-draw-line {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+
+  .svg-draw-arrow {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
+  .project-card-interactive {
+    transform: none !important;
+  }
+
+  .project-card-outcome {
     opacity: 1 !important;
     transform: none !important;
-    transition: none !important;
   }
 
   *,
