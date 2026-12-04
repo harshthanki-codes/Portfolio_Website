@@ -61,18 +61,18 @@ export const BreakATierDemo: React.FC = () => {
   return (
     <Section
       tone="paper"
-      className="py-16 sm:py-24 border-b border-[#E8E3DC] bg-[#F7F5F2]"
+      className="py-16 sm:py-24 border-b border-[var(--border-paper)] bg-[var(--surface-paper)]"
       aria-label="Break a Tier Simulation"
     >
       <Container className="space-y-10">
         {/* Header Block */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#E8E3DC]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[var(--border-paper)]">
           <div className="space-y-3 max-w-2xl">
             <Label tone="muted">Simulation</Label>
-            <h2 className="type-h2 text-[#16161D] reveal-heading">
+            <h2 className="type-h2 text-[var(--text-paper)] reveal-heading">
               Break a tier.
             </h2>
-            <p className="type-body text-[#55555F]">
+            <p className="type-body text-[var(--text-muted-paper)]">
               My voice-order system has seven fallbacks. Switch off a tier and watch the next one take over.
             </p>
           </div>
@@ -81,7 +81,7 @@ export const BreakATierDemo: React.FC = () => {
             <Button
               variant="outline"
               onClick={resetTiers}
-              className="text-xs uppercase font-mono tracking-wider min-h-[48px] px-5 text-[#16161D] border-[#16161D]"
+              className="text-xs uppercase font-mono tracking-wider min-h-[48px] px-5 text-[var(--text-paper)] border-[var(--border-strong)]"
             >
               Reset
             </Button>
@@ -93,8 +93,8 @@ export const BreakATierDemo: React.FC = () => {
           aria-live="polite"
           className={`p-5 border transition-all duration-300 ${
             allKilled
-              ? 'bg-[#16161D] text-[#F7F5F2] border-[#16161D]'
-              : 'bg-[#E8E3DC] text-[#16161D] border-[#E8E3DC]'
+              ? 'bg-[#16161D] text-[#F7F5F2] border-[#2D2D38]'
+              : 'bg-[var(--surface-sand)] text-[var(--text-paper)] border-[var(--border-paper)]'
           }`}
         >
           <div className="flex items-center justify-between gap-4 font-mono text-xs sm:text-sm">
@@ -110,7 +110,7 @@ export const BreakATierDemo: React.FC = () => {
         </div>
 
         {/* Seven Rows by Priority */}
-        <div className="divide-y divide-[#E8E3DC] border-y border-[#E8E3DC]">
+        <div className="divide-y divide-[var(--border-paper)] border-y border-[var(--border-paper)] overflow-hidden">
           {TIERS.map((tier, idx) => {
             const isKilled = killedTiers[idx];
             const isLive = idx === liveIndex;
@@ -123,16 +123,16 @@ export const BreakATierDemo: React.FC = () => {
                   isFlashingCoral
                     ? 'bg-[#FF5A36] text-[#16161D]'
                     : isKilled
-                    ? 'bg-[#16161D]/5 opacity-60'
+                    ? 'opacity-60'
                     : isLive
-                    ? 'bg-white shadow-xs translate-x-1 sm:translate-x-2'
+                    ? 'bg-[var(--surface-card)] shadow-xs border-l-4 border-[#2EE6A6]'
                     : 'bg-transparent'
                 }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-2">
                   {/* Left: Priority + Tier Name */}
-                  <div className="flex items-center gap-3 min-w-[280px]">
-                    <span className="font-mono text-xs font-bold text-[#55555F] w-8">
+                  <div className="flex items-center gap-3 min-w-0 sm:min-w-[200px] md:min-w-[230px]">
+                    <span className="font-mono text-xs font-bold text-[var(--text-muted-paper)] w-8">
                       0{tier.id}
                     </span>
                     <span
@@ -140,8 +140,8 @@ export const BreakATierDemo: React.FC = () => {
                         isFlashingCoral
                           ? 'text-[#16161D]'
                           : isKilled
-                          ? 'line-through text-[#55555F]'
-                          : 'text-[#16161D]'
+                          ? 'line-through text-[var(--text-muted-paper)]'
+                          : 'text-[var(--text-paper)]'
                       }`}
                     >
                       {tier.name}
@@ -150,21 +150,21 @@ export const BreakATierDemo: React.FC = () => {
 
                   {/* Middle: Hardware & Thin Latency Bar */}
                   <div className="flex-1 max-w-md mx-0 sm:mx-6 space-y-1">
-                    <div className="flex items-center justify-between text-xs font-mono text-[#55555F]">
+                    <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted-paper)]">
                       <span className="truncate">{tier.hardware}</span>
                       <span>{tier.latency}</span>
                     </div>
                     {/* Thin Latency Bar */}
-                    <div className="w-full h-1 bg-[#E8E3DC] overflow-hidden">
+                    <div className="w-full h-1 bg-[var(--surface-sand)] overflow-hidden">
                       <div
                         className={`h-full transition-all duration-400 ${
                           isFlashingCoral
                             ? 'bg-[#16161D]'
                             : isKilled
-                            ? 'bg-[#55555F]/40'
+                            ? 'bg-[var(--text-muted-paper)]/40'
                             : isLive
                             ? 'bg-[#2EE6A6]'
-                            : 'bg-[#55555F]'
+                            : 'bg-[var(--text-muted-paper)]'
                         }`}
                         style={{ width: `${tier.latencyPercent}%` }}
                       />
@@ -188,11 +188,11 @@ export const BreakATierDemo: React.FC = () => {
                         SWITCHING OFF...
                       </span>
                     ) : isKilled ? (
-                      <span className="inline-flex items-center px-3 py-1.5 bg-[#16161D] text-[#F7F5F2] font-mono text-xs font-bold line-through">
+                      <span className="inline-flex items-center px-3 py-1.5 bg-[#16161D] text-[#F7F5F2] border border-[#2D2D38] font-mono text-xs font-bold line-through">
                         SWITCHED OFF
                       </span>
                     ) : (
-                      <span className="inline-flex items-center px-3 py-1.5 bg-[#E8E3DC] text-[#55555F] font-mono text-xs font-medium">
+                      <span className="inline-flex items-center px-3 py-1.5 bg-[var(--surface-sand)] text-[var(--text-muted-paper)] font-mono text-xs font-medium">
                         STANDBY
                       </span>
                     )}
@@ -203,7 +203,7 @@ export const BreakATierDemo: React.FC = () => {
           })}
         </div>
 
-        <div className="text-xs font-mono text-[#55555F] pt-2">
+        <div className="text-xs font-mono text-[var(--text-muted-paper)] pt-2">
           Interactive 7-tier fallback simulation. Switch off the active tier to watch traffic route cleanly to the next tier.
         </div>
       </Container>

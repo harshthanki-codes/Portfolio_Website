@@ -17,8 +17,8 @@ export const Section: React.FC<SectionProps> = ({
   ...props
 }) => {
   const toneClasses: Record<SectionTone, string> = {
-    paper: 'bg-[#F7F5F2] text-[#16161D]',
-    ink: 'bg-[#16161D] text-[#F7F5F2]',
+    paper: 'bg-[var(--surface-paper)] text-[var(--text-paper)]',
+    ink: 'bg-[var(--surface-ink)] text-[var(--text-ink)]',
     coral: 'bg-[#FF5A36] text-[#16161D]',
   };
 

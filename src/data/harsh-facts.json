@@ -1,0 +1,7 @@
+{
+  "projects": "1) A coding assistant that never leaves the building (/work/erp-assistant): Open models fine-tuned on 150 MB of ERP code answering on company machines — 8.7/10 on the ERP coding test at $0 per query.\n2) Voice orders that never get lost (/work/voice-orders): Phone calls in several languages become ERP orders across 7 fallback tiers — 96.8% SKU match, 99.98% order preservation.\n3) A ledger that doesn't freeze the screen (/work/financial-ledger): 50K+ multi-currency entries with live exchange rates — < 2 ms lock wait, 0 ms UI freeze.\n4) DNS filtering that can't be switched off (/work/dns-watchdog): Self-healing watchdog on 35+ workstations at $0 license fee — <140 ms to revive, 0 unfiltered packets.",
+  "stack": "Python · Unsloth FastLoRA · QLoRA 4-bit · Ollama GGUF · PyTorch · ASR Models · RapidFuzz SIMD · SQLite · WebRTC · PostgreSQL · Redis · FastAPI · ECB API · Linux eBPF / iptables · Systemd · Bash",
+  "contact": "Email: harsh.h.thanki@gmail.com\nGitHub: https://github.com/harshthanki-codes\nLinkedIn: https://www.linkedin.com/in/harsh-thanki-60ba41317/\nLocation: Ahmedabad, India",
+  "resume": "Downloadable PDF: /Portfolio_Website/Harsh_Thanki_Resume.pdf\nRecent experience:\n- Python and LLM Developer (internship) · Arihant AI, onsite, Ahmedabad (Mar – Sep 2026)\n- Data science and ML intern · Pratinik Infotech, remote (Jan – Mar 2026)",
+  "education": "MCA, Data Science and AI/ML — Alliance University, Bengaluru (2024 – 2026)"
+}
